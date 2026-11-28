@@ -41,6 +41,13 @@ def probar(base, raiz):
     autor, moderador = Sesion(base), Sesion(base)
     assert 'name="clave"' in autor.pagina("/moderacion.php")
     autor.pagina("/index.php")
+    # Mantener vigentes los retos de esta prueba en la base temporal.
+    with closing(sqlite3.connect(raiz / "storage/ecoreto.sqlite")) as db:
+        db.execute(
+            "UPDATE retos SET fecha_inicio=date('now', '-2 days'), "
+            "fecha_fin=date('now', '+2 days') WHERE id IN (1, 2)"
+        )
+        db.commit()
     cuentas = subprocess.check_output(["php", "scripts/crear_usuarios_demo.php"], cwd=raiz).decode()
     for sesion, usuario in [(autor, "rodo_demo"), (moderador, "mod_demo")]:
         clave = re.search(rf"{usuario} .*Clave: (\w+)", cuentas)[1]
