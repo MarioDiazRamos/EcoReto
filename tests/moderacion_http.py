@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import time
 from contextlib import closing
+from datetime import date, timedelta
 from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -41,6 +42,22 @@ def probar(base, raiz):
     autor, moderador = Sesion(base), Sesion(base)
     assert 'name="clave"' in autor.pagina("/moderacion.php")
     autor.pagina("/index.php")
+
+    hoy = date.today()
+    inicio = (hoy - timedelta(days=2)).isoformat()
+    fin = (hoy + timedelta(days=7)).isoformat()
+
+    with closing(sqlite3.connect(raiz / "storage/ecoreto.sqlite")) as db:
+        db.execute(
+            """
+            UPDATE retos
+            SET fecha_inicio = ?, fecha_fin = ?
+            WHERE id IN (1, 2)
+            """,
+            (inicio, fin)
+        )
+        db.commit()
+
     cuentas = subprocess.check_output(["php", "scripts/crear_usuarios_demo.php"], cwd=raiz).decode()
     for sesion, usuario in [(autor, "rodo_demo"), (moderador, "mod_demo")]:
         clave = re.search(rf"{usuario} .*Clave: (\w+)", cuentas)[1]
