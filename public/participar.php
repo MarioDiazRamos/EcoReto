@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-session_start();
 // Funciones para mostrar las páginas
 require_once dirname(__DIR__) . '/src/vista.php';
 
@@ -19,8 +18,11 @@ use function EcoReto\{
     pie,
     errorPagina,
     abrirBaseDatos,
+    iniciarSesion,
     registrarParticipacion
 };
+
+iniciarSesion();
 
 // Crear token CSRF si no existe.
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));

@@ -1,18 +1,19 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/src/base_datos.php';
 require_once dirname(__DIR__) . '/src/autenticacion.php';
 
+use function EcoReto\abrirBaseDatos;
 use function EcoReto\autenticar;
 
-$ruta = dirname(__DIR__) . '/storage/ecoreto.sqlite';
-$db = new PDO('sqlite:' . $ruta);
+$db = abrirBaseDatos();
 
 echo 'Usuario: ';
-$usuario = trim(fgets(STDIN));
+$usuario = trim((string) fgets(STDIN));
 
 echo 'Clave: ';
-$clave = rtrim(fgets(STDIN), "\r\n");
+$clave = rtrim((string) fgets(STDIN), "\r\n");
 
 $cuenta = autenticar($db, $usuario, $clave);
 

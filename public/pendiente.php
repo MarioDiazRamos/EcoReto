@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-session_start();
-
 require_once dirname(__DIR__) . '/src/vista.php';
 require_once dirname(__DIR__) . '/src/base_datos.php';
 require_once dirname(__DIR__) . '/src/participaciones.php';
@@ -13,9 +11,12 @@ use function EcoReto\{
     escapar,
     errorPagina,
     abrirBaseDatos,
+    iniciarSesion,
     listarParticipaciones,
     obtenerParticipacion
 };
+
+iniciarSesion();
 
 // Obtener la sesión del usuario
 $cuenta = $_SESSION['cuenta'] ?? null;

@@ -1,72 +1,122 @@
 # EcoReto
 
-Proyecto 05 de Aplicaciones de Internet 2026. Las campañas ecológicas suelen registrar manualmente la participación y ofrecen poca información sobre el avance. EcoReto permite consultar retos con fechas y puntos; el MVP completo contempla registrar participaciones, validar evidencias, asignar puntos tras su aprobación y visualizar resultados por persona y grupo.
+Proyecto 05 de Aplicaciones de Internet 2026. Las campañas ecológicas suelen registrar manualmente la participación y ofrecen poca información sobre el avance. EcoReto permite consultar retos con fechas y puntos, registrar evidencias, validarlas, asignar puntos tras la aprobación y visualizar resultados reales por persona y grupo.
 
 ## Funcionalidades
 
-- Catálogo de seis retos iniciales, con búsqueda por texto, filtro por categoría y detalle.
-- Alta de retos persistentes desde el panel de moderación protegido por sesión y CSRF.
-- Vistas de participación, estado pendiente y ranking con datos de ejemplo.
-- En desarrollo para las siguientes revisiones: persistencia SQLite, autenticación, moderación, administración de retos, puntuación y estadísticas reales.
+- Catálogo de retos con búsqueda por texto, filtro por categoría y detalle.
+- Registro e inicio de sesión con contraseñas protegidas mediante `password_hash()` / `password_verify()`.
+- Registro persistente de participaciones con evidencia de 10 a 1000 caracteres, prevención de duplicados y validación de fechas en la zona `America/Mexico_City`.
+- Historial privado de participaciones y consulta de puntos y motivos de revisión.
+- Moderación de evidencias con aprobación o rechazo, protección CSRF y prohibición de validar la evidencia propia.
+- Asignación transaccional de puntos: sólo la aprobación otorga puntos y una participación nunca recibe dos asientos.
+- Administración completa de retos: alta, edición, activación, desactivación y eliminación protegida cuando existe historial.
+- Ranking real por persona y por grupo, con empates, y estadísticas de participaciones y puntos.
+- Inicialización automática de SQLite, retos de demostración y migraciones idempotentes.
 
-En esta primera versión, el formulario no registra participaciones y el ranking muestra datos ilustrativos. Quedan fuera del alcance las recompensas monetarias y la verificación automática de residuos mediante fotografías.
+Quedan fuera del alcance las recompensas monetarias y la verificación automática de residuos mediante fotografías.
 
 ## Tecnologías
 
-HTML5, Tailwind CSS, Google Fonts, JavaScript nativo y PHP 8.x. La persistencia prevista utiliza SQLite mediante PDO.
+HTML5, Tailwind CSS (CDN), Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
+
+## Requisitos
+
+- PHP 8.1 o superior con las extensiones `pdo_sqlite` y `sqlite3`.
+- Python 3 únicamente para ejecutar las pruebas HTTP.
+- Navegador con conexión a internet para cargar Tailwind CSS y las fuentes desde CDN.
 
 ## Ejecución local
-
-Requisitos: Git, PHP 8.x y navegador con conexión a internet para cargar estilos y fuentes.
 
 ```sh
 git clone https://github.com/MarioDiazRamos/EcoReto.git
 cd EcoReto
-git switch develop
 php -S 127.0.0.1:8000 -t public
 ```
 
-Abrir `http://127.0.0.1:8000/index.php`. Detener el servidor con `Ctrl+C`.
+Abrir `http://127.0.0.1:8000/index.php`. En la primera petición se crea `storage/ecoreto.sqlite`, se aplican las migraciones y se siembran los seis retos de demostración. Detener el servidor con `Ctrl+C`.
+
+### Cuentas de demostración
+
+```sh
+php scripts/crear_usuarios_demo.php
+```
+
+El comando crea `rodo_demo` (participante) y `mod_demo` (moderador), imprime sus claves y los asigna a dos grupos de ejemplo para el ranking por grupo. Si las cuentas ya existen, conserva sus claves y sólo completa el grupo cuando falta.
+
+Las claves no se pueden recuperar desde la base de datos porque se almacenan como hashes. Si se perdieron, genera claves nuevas para ambas cuentas demo con:
+
+```sh
+php scripts/crear_usuarios_demo.php --restablecer-claves
+```
+
+El comando imprime las nuevas claves; las claves anteriores dejan de funcionar.
+
+Flujo de demostración:
+
+1. Iniciar sesión como `rodo_demo` y registrar una participación en un reto abierto.
+2. Cerrar sesión e iniciar como `mod_demo`.
+3. Revisar la evidencia en `/moderacion.php` y aprobarla.
+4. Consultar `/pendiente.php` para ver el estado y los puntos.
+5. Abrir `/ranking.php` para comprobar el ranking real por persona y grupo.
+6. Abrir `/admin_retos.php` para crear, editar, desactivar o eliminar retos.
+
+### Reiniciar la base local
+
+La base está fuera de la raíz pública y excluida de Git. Para volver a empezar:
+
+```sh
+rm -f storage/ecoreto.sqlite
+php scripts/crear_usuarios_demo.php
+```
+
+La siguiente petición vuelve a crear el esquema y los retos semilla. También se puede indicar otra ubicación con la variable `ECORETO_DB`.
 
 ## Pruebas
 
-Desde la raíz del proyecto, con el servidor iniciado:
+Suite completa (PHP y HTTP, con servidor y base temporal aislada):
+
+```sh
+bash tests/ejecutar_todas.sh
+```
+
+Pruebas individuales:
 
 ```sh
 php tests/smoke.php
-python tests/http_smoke.py
+php tests/participaciones_db.php
+php tests/participaciones_funciones.php
+php tests/participaciones_fechas.php
+php tests/participaciones_integracion.php
+php tests/retos_admin.php
+php tests/ranking.php
+python3 tests/moderacion_http.py
+python3 tests/admin_retos_http.py
+python3 tests/http_smoke.py http://127.0.0.1:8000
 ```
 
-Resultados registrados el 18 de noviembre de 2026 sobre `develop`: 14 pruebas PHP y 38 comprobaciones HTTP correctas; 16 rutas internas recorridas. Python 3 se utiliza únicamente para las pruebas HTTP.
+Resultados de la revisión actual (29/11/2026): 91 comprobaciones PHP correctas, 41 comprobaciones HTTP del catálogo y dos recorridos HTTP completos de moderación y administración. Las pruebas HTTP levantan servidores con copias temporales del proyecto, por lo que no modifican la base local.
+
+## Estructura
+
+```text
+public/       Páginas y punto de entrada del servidor
+src/          Funciones de catálogo, participaciones, moderación, retos y ranking
+database/     Migraciones SQL idempotentes
+scripts/      Cuentas de demostración y comprobación de autenticación
+storage/      Base SQLite y sesiones locales (excluidas de Git)
+tests/        Pruebas PHP y HTTP
+docs/         Backlog, modelo de datos y documentos de entrega
+```
 
 ## Documentación
 
-- [Historias de usuario](https://github.com/MarioDiazRamos/EcoReto/issues)
 - [Backlog y calendario](docs/BACKLOG.md)
-- [Integrantes y responsabilidades](docs/EQUIPO.md)
 - [Modelo de datos y reglas de puntuación](docs/MODELO.md)
-- [Primera entrega y evidencias](docs/ENTREGA-01.md)
-
-### Registro de participaciones (HU-02)
-
-El sistema permite que los usuarios autenticados registren
-evidencias de los retos ecológicos y consulten su historial
-mediante SQLite.
-
-Las participaciones se guardan con estado inicial pendiente.
-El servidor valida los datos, evita duplicados y verifica
-que la fecha actual esté dentro del periodo del reto.
-
-Se permite participar tanto el día de inicio como el día
-de finalización del reto. Se utiliza la zona horaria de
-Ciudad de México.
-
-Las pruebas automatizadas de HU-02 están desarrolladas en PHP.
-
-Para ejecutar las pruebas de fechas:
-
-```sh
-php tests/participaciones_fechas.php
-```
-
-Consulta la [documentación de HU-02](docs/HU-02.md).
+- [Entrega final, pruebas y demostración](docs/ENTREGA-FINAL.md)
+- [HU-02: participaciones](docs/HU-02.md)
+- [HU-04: administración de retos](docs/HU-04.md)
+- [HU-05: ranking y estadísticas](docs/HU-05.md)
+- [Integrantes y responsabilidades](docs/EQUIPO.md)
+- [Primera entrega](docs/ENTREGA-01.md)
+- [Historias de usuario](https://github.com/MarioDiazRamos/EcoReto/issues)

@@ -93,7 +93,19 @@ check(
 )
 
 status, ranking = get('/ranking.php')
-check(status == 200 and 'Personas de ejemplo' in ranking and 'Grupos de ejemplo' in ranking, 'Ranking inicial sintético por persona y grupo')
+check(
+    status == 200
+    and 'Ranking por persona' in ranking
+    and 'Ranking por grupo' in ranking
+    and 'Puntos otorgados' in ranking
+    and 'Personas de ejemplo' not in ranking,
+    'Ranking real por persona y grupo con estadísticas'
+)
+status, admin = get('/admin_retos.php')
+check(
+    status == 200 and 'Iniciar sesión en EcoReto' in admin,
+    'Administración de retos exige sesión de moderador'
+)
 visited = set()
 queue = ['/index.php', '/ranking.php', '/participar.php', '/pendiente.php']
 while queue:
