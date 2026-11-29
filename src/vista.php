@@ -2,9 +2,25 @@
 declare(strict_types=1);
 namespace EcoReto;
 require_once __DIR__ . '/catalogo.php';
+require_once __DIR__ . '/sesion.php';
 
 function cabecera(string $titulo, string $seccion): void
 {
+    iniciarSesion();
+
+    $cuenta = $_SESSION['cuenta'] ?? null;
+    $autenticado = is_array($cuenta) && isset($cuenta['usuario']);
+    $esModerador = $autenticado && ($cuenta['rol'] ?? '') === 'moderador';
+
+    $enlaces = [
+        'retos' => ['/index.php', 'Retos'],
+        'ranking' => ['/ranking.php', 'Ranking'],
+        'participar' => ['/participar.php', 'Participar'],
+        'pendiente' => ['/pendiente.php', 'Mis participaciones'],
+    ];
+    if ($esModerador) {
+        $enlaces['moderacion'] = ['/moderacion.php', 'Moderación'];
+    }
 ?>
 <!doctype html>
 <html lang="es">
@@ -23,14 +39,18 @@ function cabecera(string $titulo, string $seccion): void
 <div class="mx-auto max-w-6xl px-5 py-5 flex items-center justify-between gap-4">
 <a href="/index.php" class="flex items-center gap-3 text-xl font-bold text-emerald-950"><span class="grid size-10 place-items-center rounded-2xl bg-emerald-900 text-lime-200" aria-hidden="true">↗</span>EcoReto</a>
 <nav aria-label="Principal" class="hidden md:flex gap-6 items-center">
-<?php foreach (['retos'=>['/index.php','Retos'], 'ranking'=>['/ranking.php','Ranking'], 'participar'=>['/participar.php','Participar']] as $clave => [$url,$etiqueta]): ?>
+<?php foreach ($enlaces as $clave => [$url, $etiqueta]): ?>
 <a href="<?= $url ?>" <?= $seccion === $clave ? 'aria-current="page"' : '' ?> class="font-medium hover:underline <?= $seccion === $clave ? 'text-emerald-800 underline underline-offset-8' : 'text-stone-600' ?>"><?= $etiqueta ?></a>
 <?php endforeach ?>
+<a href="/login.php" class="rounded-xl border border-emerald-900 px-4 py-2 font-bold text-emerald-900 hover:bg-emerald-50" <?= $seccion === 'cuenta' ? 'aria-current="page"' : '' ?>><?= $autenticado ? 'Mi cuenta' : 'Ingresar' ?></a>
 </nav>
 <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden rounded-xl border border-stone-300 px-4 py-2">Menú</button>
 </div>
 <nav id="mobile-menu" aria-label="Principal móvil" hidden class="md:hidden px-5 pb-5 space-y-3">
-<a class="block" href="/index.php">Retos</a><a class="block" href="/ranking.php">Ranking</a><a class="block" href="/participar.php">Participar</a>
+<?php foreach ($enlaces as $clave => [$url, $etiqueta]): ?>
+<a class="block" href="<?= $url ?>"><?= $etiqueta ?></a>
+<?php endforeach ?>
+<a class="block font-bold text-emerald-900" href="/login.php"><?= $autenticado ? 'Mi cuenta' : 'Ingresar' ?></a>
 </nav>
 </header>
 <main id="contenido" class="mx-auto max-w-6xl px-5 py-8 md:py-12">

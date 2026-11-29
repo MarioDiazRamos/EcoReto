@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-session_start();
+require_once dirname(__DIR__) . '/src/sesion.php';
+
+\EcoReto\iniciarSesion();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
