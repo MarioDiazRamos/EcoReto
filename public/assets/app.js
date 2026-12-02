@@ -1,11 +1,23 @@
 "use strict";
-const menuButton = document.querySelector("#menu-toggle");
-const mobileMenu = document.querySelector("#mobile-menu");
+const botonMenu = document.querySelector("#menu-toggle");
+const menuMovil = document.querySelector("#mobile-menu");
 
-if (menuButton && mobileMenu) {
-  menuButton.addEventListener("click", () => {
-    mobileMenu.hidden = !mobileMenu.hidden;
-    menuButton.setAttribute("aria-expanded", String(!mobileMenu.hidden));
+if (botonMenu && menuMovil) {
+  const mostrarMenu = (abierto) => {
+    menuMovil.hidden = !abierto;
+    botonMenu.setAttribute("aria-expanded", String(abierto));
+    botonMenu.textContent = abierto ? "Cerrar" : "Menú";
+  };
+
+  botonMenu.addEventListener("click", () => {
+    mostrarMenu(menuMovil.hidden);
+  });
+
+  // Escape cierra el menú y devuelve el foco al botón que lo abrió.
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && !menuMovil.hidden) {
+      mostrarMenu(false);
+      botonMenu.focus();
+    }
   });
 }
-

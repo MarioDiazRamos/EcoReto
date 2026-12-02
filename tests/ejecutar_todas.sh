@@ -10,6 +10,7 @@ cd "$RAIZ"
 echo "== Pruebas PHP =="
 for prueba in \
     tests/smoke.php \
+    tests/retos_estado.php \
     tests/participaciones_db.php \
     tests/participaciones_funciones.php \
     tests/participaciones_fechas.php \

@@ -4,10 +4,12 @@ Proyecto 05 de Aplicaciones de Internet 2026. Las campañas ecológicas suelen r
 
 ## Funcionalidades
 
-- Catálogo de retos con búsqueda por texto, filtro por categoría y detalle.
+- Catálogo de retos con búsqueda por texto, filtro por categoría, estado visible (abierto, próximamente o cerrado), orden por cierre, puntos o fecha y un reto destacado.
+- Detalle con ruta de navegación y acción principal coherente con el plazo: registrar cuando está abierto, ver otros retos cuando no lo está.
 - Registro e inicio de sesión con contraseñas protegidas mediante `password_hash()` / `password_verify()`.
 - Registro persistente de participaciones con evidencia de 10 a 1000 caracteres, prevención de duplicados y validación de fechas en la zona `America/Mexico_City`.
 - Historial privado de participaciones y consulta de puntos y motivos de revisión.
+- Navegación con migas de pan, filtros activos removibles y menú móvil que anuncia su estado y se cierra con `Esc`.
 - Moderación de evidencias con aprobación o rechazo, protección CSRF y prohibición de validar la evidencia propia.
 - Asignación transaccional de puntos: sólo la aprobación otorga puntos y una participación nunca recibe dos asientos.
 - Administración completa de retos: alta, edición, activación, desactivación y eliminación protegida cuando existe historial.
@@ -18,13 +20,13 @@ Quedan fuera del alcance las recompensas monetarias y la verificación automáti
 
 ## Tecnologías
 
-HTML5, Tailwind CSS (CDN), Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
+HTML5, CSS propio en `public/assets/estilos.css`, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer, dependencias de PHP ni recursos de interfaz externos: la tipografía usa fuentes del sistema y no hay CDN, fuentes remotas ni iconos de librerías.
 
 ## Requisitos
 
 - PHP 8.1 o superior con las extensiones `pdo_sqlite` y `sqlite3`.
 - Python 3 únicamente para ejecutar las pruebas HTTP.
-- Navegador con conexión a internet para cargar Tailwind CSS y las fuentes desde CDN.
+- Navegador moderno. El estilo carga desde `public/assets/estilos.css` y funciona sin conexión a internet.
 
 ## Ejecución local
 
@@ -84,6 +86,7 @@ Pruebas individuales:
 
 ```sh
 php tests/smoke.php
+php tests/retos_estado.php
 php tests/participaciones_db.php
 php tests/participaciones_funciones.php
 php tests/participaciones_fechas.php
@@ -95,12 +98,13 @@ python3 tests/admin_retos_http.py
 python3 tests/http_smoke.py http://127.0.0.1:8000
 ```
 
-Resultados de la revisión actual (29/11/2026): 91 comprobaciones PHP correctas, 41 comprobaciones HTTP del catálogo y dos recorridos HTTP completos de moderación y administración. Las pruebas HTTP levantan servidores con copias temporales del proyecto, por lo que no modifican la base local.
+Resultados de la revisión actual (02/12/2026): 113 comprobaciones PHP correctas, 57 comprobaciones HTTP del catálogo y dos recorridos HTTP completos de moderación y administración. Las pruebas HTTP levantan servidores con copias temporales del proyecto, por lo que no modifican la base local.
 
 ## Estructura
 
 ```text
 public/       Páginas y punto de entrada del servidor
+public/assets Hoja de estilos local y JavaScript del menú móvil
 src/          Funciones de catálogo, participaciones, moderación, retos y ranking
 database/     Migraciones SQL idempotentes
 scripts/      Cuentas de demostración y comprobación de autenticación
@@ -113,6 +117,7 @@ docs/         Backlog, modelo de datos y documentos de entrega
 
 - [Backlog y calendario](docs/BACKLOG.md)
 - [Modelo de datos y reglas de puntuación](docs/MODELO.md)
+- [Guía de estilo visual](docs/GUIA-ESTILO-VISUAL.md)
 - [Entrega final, pruebas y demostración](docs/ENTREGA-FINAL.md)
 - [HU-02: participaciones](docs/HU-02.md)
 - [HU-04: administración de retos](docs/HU-04.md)
