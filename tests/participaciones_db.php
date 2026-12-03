@@ -12,7 +12,18 @@ function comprobar(bool $condicion, string $descripcion): void
     echo 'OK: ' . $descripcion . PHP_EOL;
 }
 
-$db = \EcoReto\abrirBaseDatos();
+$db = \EcoReto\abrirBaseDatos(':memory:');
+
+$esquema = file_get_contents(dirname(__DIR__) . '/database/schema.sql');
+comprobar(is_string($esquema), 'El esquema completo está disponible');
+$desdeEsquema = new PDO('sqlite::memory:');
+$desdeEsquema->exec($esquema);
+$tablas = "SELECT name, type, tbl_name, replace(sql, char(13), '') AS sql
+           FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name";
+comprobar(
+    $db->query($tablas)->fetchAll(PDO::FETCH_ASSOC) === $desdeEsquema->query($tablas)->fetchAll(PDO::FETCH_ASSOC),
+    'schema.sql coincide con las migraciones aplicadas por EcoReto'
+);
 
 // Comprobar que la tabla exista
 $existe = $db->query(

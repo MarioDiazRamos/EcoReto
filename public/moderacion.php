@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/src/moderacion.php';
 
 use function EcoReto\{
     abrirBaseDatos,
+    accesoDenegado,
     cabecera,
     escapar,
     iniciarSesion,
@@ -25,12 +26,10 @@ if (!is_array($cuenta) || !isset($cuenta['participante_id'])) {
 }
 
 if (($cuenta['rol'] ?? '') !== 'moderador') {
-    http_response_code(403);
-    echo '<!doctype html><html lang="es"><meta charset="utf-8"><title>Acceso denegado</title>'
-        . '<body style="font-family: sans-serif; padding: 2rem">'
-        . '<h1>Acceso denegado</h1>'
-        . '<p>Solo los moderadores pueden revisar evidencias.</p>'
-        . '<p><a href="/index.php">Volver al catálogo</a></p></body></html>';
+    accesoDenegado('Solo los moderadores pueden revisar evidencias.');
+}
+if (($cuenta['debe_cambiar_clave'] ?? false) === true) {
+    header('Location: /login.php?cambiar=1', true, 303);
     exit;
 }
 
@@ -74,74 +73,131 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pendientes = pendientesDeRevision($db, (int) $cuenta['participante_id']);
+$pendientesTodos = pendientesDeRevision($db, (int) $cuenta['participante_id']);
+
+// Filtro y orden sólo de presentación: la consulta y las decisiones no cambian.
+$retosPendientes = [];
+foreach ($pendientesTodos as $fila) {
+    $idReto = (int) $fila['reto_id'];
+    $retosPendientes[$idReto] ??= ['titulo' => $fila['titulo'], 'total' => 0];
+    $retosPendientes[$idReto]['total']++;
+}
+
+$filtroReto = (isset($_GET['reto']) && is_string($_GET['reto'])
+    && preg_match('/^[1-9][0-9]{0,8}$/D', $_GET['reto']) === 1)
+    ? (int) $_GET['reto']
+    : 0;
+$ordenRevision = (($_GET['orden'] ?? '') === 'recientes') ? 'recientes' : 'antiguas';
+
+$pendientes = $filtroReto > 0
+    ? array_values(array_filter($pendientesTodos, static fn (array $fila): bool => (int) $fila['reto_id'] === $filtroReto))
+    : $pendientesTodos;
+if ($ordenRevision === 'recientes') {
+    $pendientes = array_reverse($pendientes);
+}
+
+$enlaceRevision = static function (array $cambios) use ($filtroReto, $ordenRevision): string {
+    $parametros = [];
+    if ($filtroReto > 0) { $parametros['reto'] = $filtroReto; }
+    if ($ordenRevision === 'recientes') { $parametros['orden'] = 'recientes'; }
+    foreach ($cambios as $clave => $valor) {
+        if ($valor === null || $valor === '' || $valor === 0) {
+            unset($parametros[$clave]);
+        } else {
+            $parametros[$clave] = $valor;
+        }
+    }
+    return '/moderacion.php' . ($parametros === [] ? '' : '?' . http_build_query($parametros));
+};
 
 cabecera('Moderación', 'moderacion');
 ?>
 <div class="flex flex-wrap items-start justify-between gap-4">
     <div>
-        <h1 class="text-4xl font-bold text-emerald-950">Panel de moderación</h1>
-        <p class="mt-2 text-stone-600">Sesión de <?= escapar((string) $cuenta['usuario']) ?>. Revisa evidencias y decide si otorgan puntos.</p>
+        <h1>Panel de moderación</h1>
+        <p class="mt-3 max-w-prose text-base leading-relaxed text-suave">Sesión de <?= escapar((string) $cuenta['usuario']) ?>. Revisa evidencias y decide si otorgan puntos.</p>
     </div>
-    <div class="flex flex-wrap gap-3">
-        <a href="/admin_retos.php" class="rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">Administrar retos</a>
-        <a href="/index.php" class="rounded-xl border border-emerald-900 px-5 py-3 font-bold text-emerald-900">Ir al catálogo</a>
+    <div class="flex flex-wrap gap-2">
+        <a href="/admin_retos.php" class="boton boton--principal">Administrar retos</a>
+        <a href="/index.php" class="boton boton--secundario">Ir al catálogo</a>
     </div>
 </div>
 
 <?php if (isset($_SESSION['revision'])): ?>
-    <p role="status" class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"><?= escapar((string) $_SESSION['revision']) ?></p>
+    <p role="status" class="aviso aviso--exito mt-5"><?= escapar((string) $_SESSION['revision']) ?></p>
     <?php unset($_SESSION['revision']); ?>
 <?php endif ?>
 <?php if ($error !== ''): ?>
-    <p role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"><?= escapar($error) ?></p>
+    <p role="alert" class="aviso aviso--error mt-5"><?= escapar($error) ?></p>
 <?php endif ?>
 
-<section class="mt-10" aria-labelledby="pendientes">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="pendientes" class="text-2xl font-bold text-emerald-950">Participaciones pendientes</h2>
-        <span class="rounded-xl bg-amber-50 px-4 py-2 text-sm font-bold text-amber-900"><?= count($pendientes) ?> por revisar</span>
+<section class="mt-5" aria-labelledby="pendientes">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borde py-3">
+        <h2 id="pendientes">Participaciones pendientes</h2>
+        <p class="w-fit rounded-full bg-niebla px-3 py-1 text-xs font-bold bg-amber-100 text-amber-950"><?= $filtroReto > 0 ? count($pendientes) . ' de ' . count($pendientesTodos) : count($pendientes) ?> por revisar</p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <?php if (count($retosPendientes) > 1 || $filtroReto > 0): ?>
+        <div class="flex flex-wrap items-center gap-2 py-2">
+            <span class="text-xs font-bold tracking-wide text-suave uppercase">Filtrar por reto</span>
+            <a class="chip" href="<?= escapar($enlaceRevision(['reto' => null])) ?>"<?= $filtroReto === 0 ? ' aria-current="true"' : '' ?>>Todos (<?= count($pendientesTodos) ?>)</a>
+            <?php foreach ($retosPendientes as $idReto => $datos): ?>
+            <a class="chip" href="<?= escapar($enlaceRevision(['reto' => $idReto])) ?>"<?= $filtroReto === $idReto ? ' aria-current="true"' : '' ?>><?= escapar($datos['titulo']) ?> (<?= $datos['total'] ?>)</a>
+            <?php endforeach ?>
+        </div>
+        <?php endif ?>
+        <a class="text-sm font-semibold underline underline-offset-4" href="<?= escapar($enlaceRevision(['orden' => $ordenRevision === 'recientes' ? null : 'recientes'])) ?>">
+            <?= $ordenRevision === 'recientes' ? 'Ver las más antiguas primero' : 'Ver las más recientes primero' ?>
+        </a>
     </div>
 
     <?php if ($pendientes === []): ?>
-        <p class="mt-4 rounded-2xl border border-dashed border-stone-300 p-8 text-center">No hay participaciones pendientes que puedas revisar.</p>
+        <p class="grid justify-items-start gap-3 rounded-xl border border-dashed border-slate-400 p-5 text-suave sm:p-7"><?= $filtroReto > 0 ? 'No hay participaciones pendientes de este reto.' : 'No hay participaciones pendientes que puedas revisar.' ?></p>
     <?php endif ?>
 
-    <div class="mt-4 space-y-5">
+    <div class="mt-5 grid gap-4">
         <?php foreach ($pendientes as $participacion): ?>
-            <article class="rounded-2xl border border-stone-200 bg-white p-6">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+            <article class="grid gap-4 rounded-xl border border-borde bg-white p-4 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <h3 class="text-xl font-bold text-emerald-950"><?= escapar($participacion['titulo']) ?></h3>
-                        <p class="mt-1 text-sm text-stone-500">
-                            <?= escapar($participacion['nombre_visible']) ?> · Participación #<?= (int) $participacion['id'] ?>
-                            · <?= (int) $participacion['puntos'] ?> puntos si se aprueba
+                        <h3 class="wrap-anywhere"><?= escapar($participacion['titulo']) ?></h3>
+                        <p class="mt-1 flex flex-wrap gap-2 text-sm text-suave">
+                            <span><?= escapar($participacion['nombre_visible']) ?></span>
+                            <span>Participación #<?= (int) $participacion['id'] ?></span>
+                            <span><?= (int) $participacion['puntos'] ?> puntos si se aprueba</span>
                         </p>
                     </div>
                 </div>
 
-                <h4 class="mt-5 font-semibold">Evidencia enviada</h4>
-                <p class="mt-2 whitespace-pre-wrap break-words text-stone-700"><?= escapar($participacion['evidencia_textual']) ?></p>
+                <div class="rounded-lg bg-niebla p-3">
+                    <span class="text-xs font-bold tracking-wide text-suave uppercase">Evidencia enviada</span>
+                    <p class="mt-1 whitespace-pre-wrap wrap-anywhere"><?= escapar($participacion['evidencia_textual']) ?></p>
+                </div>
 
-                <form method="post" class="mt-5 grid gap-3 border-t border-stone-100 pt-5">
+                <form method="post" class="grid gap-3 rounded-lg border border-borde p-3">
                     <input type="hidden" name="csrf" value="<?= escapar($_SESSION['csrf']) ?>">
                     <input type="hidden" name="revisar" value="1">
                     <input type="hidden" name="participacion_id" value="<?= (int) $participacion['id'] ?>">
-                    <div>
-                        <label class="block font-medium" for="motivo-<?= (int) $participacion['id'] ?>">Motivo de la decisión (opcional)</label>
-                        <textarea class="mt-2 w-full rounded-xl border border-stone-300 p-3" id="motivo-<?= (int) $participacion['id'] ?>" name="motivo" maxlength="1000" rows="2"></textarea>
+                    <p class="text-sm font-bold">Decisión</p>
+                    <div class="campo">
+                        <label for="motivo-<?= (int) $participacion['id'] ?>">Motivo de la decisión (opcional)</label>
+                        <textarea id="motivo-<?= (int) $participacion['id'] ?>" name="motivo" maxlength="1000" rows="2"></textarea>
+                        <p class="text-sm text-suave">Si lo escribes, la persona lo verá junto a su evidencia.</p>
                     </div>
-                    <div class="flex flex-wrap gap-3">
-                        <button class="rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white" name="decision" value="aprobada" type="submit">Aprobar y otorgar puntos</button>
-                        <button class="rounded-xl border border-red-800 px-5 py-3 font-bold text-red-800" name="decision" value="rechazada" type="submit">Rechazar</button>
+                    <div class="flex flex-wrap items-center gap-3 mt-1">
+                        <button class="boton boton--principal w-full" name="decision" value="aprobada" type="submit">Aprobar y otorgar puntos</button>
+                    </div>
+                    <div class="border-t border-borde pt-3">
+                        <button class="boton boton--peligro w-full" name="decision" value="rechazada" type="submit">Rechazar</button>
                     </div>
                 </form>
             </article>
-        <?php endforeach ?>
+        <?php endforeach; ?>
     </div>
 </section>
 
-<p class="mt-10 text-sm text-stone-500">
+<p class="border-s-2 border-borde ps-3 text-sm leading-relaxed text-suave mt-5">
     Regla del proyecto: una participación pendiente o rechazada aporta cero puntos. La aprobación otorga los puntos una sola vez.
 </p>
 <?php pie(); ?>

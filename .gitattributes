@@ -1,0 +1,2 @@
+tests/ejecutar_todas.sh text eol=lf
+public/assets/tailwind.css text eol=lf

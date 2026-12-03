@@ -1,0 +1,60 @@
+@import "tailwindcss" source(none);
+@source "../public";
+@source "../src/vista.php";
+
+@theme {
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --color-lienzo: #f5f2ea;
+  --color-tinta: #12293d;
+  --color-suave: #475569;
+  --color-marca: #1c3f5e;
+  --color-niebla: #e8eef3;
+  --color-borde: #d6d4ca;
+  --color-acento: #f3c571;
+}
+
+@layer base {
+  body { @apply flex min-h-screen flex-col bg-lienzo font-sans text-tinta antialiased; }
+  h1 { @apply font-display text-4xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-5xl; }
+  h2 { @apply font-display text-2xl font-semibold tracking-tight sm:text-3xl; }
+  h3 { @apply font-display text-xl font-semibold; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-marca; }
+}
+
+@layer components {
+  .boton { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-transparent px-4 py-2 text-center text-sm font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60; }
+  .boton--principal { @apply bg-marca text-white hover:bg-tinta; }
+  .boton--secundario { @apply border-slate-500 hover:bg-niebla; }
+  .boton--peligro { @apply border-red-300 text-red-800 hover:bg-red-50; }
+  .boton--texto { @apply px-0 text-marca underline underline-offset-4 hover:text-tinta; }
+  .boton--peligro-texto { @apply text-red-800 hover:text-red-950; }
+
+  .campo { @apply grid min-w-0 gap-1.5; }
+  .campo > label { @apply text-sm font-semibold; }
+  .campo :where(input:not([type="hidden"]), select, textarea) { @apply min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-tinta disabled:bg-slate-100; }
+  .campo textarea { @apply min-h-28 resize-y; }
+
+  .aviso { @apply grid gap-2 rounded-lg border-s-4 p-4 text-sm leading-relaxed wrap-anywhere; }
+  .aviso a { @apply font-semibold underline underline-offset-4; }
+  .aviso--exito { @apply border-emerald-700 bg-emerald-50 text-emerald-950; }
+  .aviso--error { @apply border-red-700 bg-red-50 text-red-950; }
+  .aviso--atencion { @apply border-amber-700 bg-amber-50 text-amber-950; }
+
+  .estado { @apply inline-flex w-fit items-center gap-1.5 rounded-full bg-niebla px-2.5 py-1 text-xs font-bold before:size-1.5 before:rounded-full before:bg-current before:content-['']; }
+  .estado--abierto, .estado--aprobada { @apply bg-emerald-100 text-emerald-900; }
+  .estado--proximo { @apply bg-blue-100 text-blue-900; }
+  .estado--cerrado { @apply bg-slate-200 text-slate-800; }
+  .estado--pendiente { @apply bg-amber-100 text-amber-950; }
+  .estado--rechazada { @apply bg-red-100 text-red-950; }
+  .reto__estado--abierto { @apply text-emerald-800; }
+  .reto__estado--urgente { @apply text-amber-900; }
+
+  .tabla { @apply w-full border-collapse text-left text-xs sm:text-sm; }
+  .tabla :where(th, td) { @apply border-b border-borde px-1.5 py-3 align-top wrap-anywhere sm:px-3; }
+  .tabla thead { @apply bg-niebla; }
+  .tabla tbody th { @apply font-semibold; }
+
+  .orden a { @apply rounded-md border border-transparent px-2 py-1.5 hover:bg-niebla aria-[current=true]:border-marca aria-[current=true]:text-marca; }
+  .chip { @apply inline-flex items-center gap-2 rounded-full border border-borde bg-white px-3 py-1.5 text-sm font-semibold wrap-anywhere hover:border-marca aria-[current=true]:border-marca aria-[current=true]:bg-niebla; }
+}

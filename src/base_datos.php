@@ -6,11 +6,15 @@ namespace EcoReto;
 /**
  * Abre (y si es necesario inicializa) la base SQLite de EcoReto.
  *
- * Permite indicar otra ruta mediante la variable de entorno
- * ECORETO_DB, útil para pruebas y demostraciones aisladas.
+ * La conexión habitual se comparte por petición. Una ruta explícita crea
+ * una conexión independiente, incluso SQLite en memoria durante pruebas.
  */
-function abrirBaseDatos(): \PDO
+function abrirBaseDatos(?string $ruta = null): \PDO
 {
+    if ($ruta !== null) {
+        return conectarBaseDatos($ruta);
+    }
+
     static $db = null;
     if ($db instanceof \PDO) {
         return $db;
@@ -21,6 +25,11 @@ function abrirBaseDatos(): \PDO
         ? $configurada
         : dirname(__DIR__) . '/storage/ecoreto.sqlite';
 
+    return $db = conectarBaseDatos($ruta);
+}
+
+function conectarBaseDatos(string $ruta): \PDO
+{
     $carpeta = dirname($ruta);
     if (!is_dir($carpeta) && !mkdir($carpeta, 0775, true) && !is_dir($carpeta)) {
         throw new \RuntimeException('No se pudo crear la carpeta de la base de datos.');
@@ -57,6 +66,7 @@ function migraciones(): array
         dirname(__DIR__) . '/database/002_participaciones.sql',
         dirname(__DIR__) . '/database/003_moderacion.sql',
         dirname(__DIR__) . '/database/004_administracion.sql',
+        dirname(__DIR__) . '/database/005_seguridad_cuentas.sql',
     ];
 }
 

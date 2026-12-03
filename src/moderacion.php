@@ -6,7 +6,7 @@ namespace EcoReto;
 function pendientesDeRevision(\PDO $db, int $moderadorId): array
 {
     $consulta = $db->prepare(
-        "SELECT p.id, p.evidencia_textual, r.titulo, r.puntos, u.nombre_visible
+        "SELECT p.id, p.reto_id, p.evidencia_textual, r.titulo, r.puntos, u.nombre_visible
          FROM participaciones p
          JOIN retos r ON r.id = p.reto_id
          JOIN participantes u ON u.id = p.participante_id

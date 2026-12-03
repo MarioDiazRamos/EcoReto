@@ -7,12 +7,15 @@ require_once dirname(__DIR__) . '/src/retos_admin.php';
 
 use function EcoReto\{
     abrirBaseDatos,
+    accesoDenegado,
     actualizarReto,
     cabecera,
     cambiarActivoReto,
     crearReto,
     eliminarReto,
     escapar,
+    fechaLegible,
+    migas,
     iniciarSesion,
     listarRetosAdmin,
     pie
@@ -28,12 +31,10 @@ if (!is_array($cuenta) || !isset($cuenta['participante_id'])) {
 }
 
 if (($cuenta['rol'] ?? '') !== 'moderador') {
-    http_response_code(403);
-    echo '<!doctype html><html lang="es"><meta charset="utf-8"><title>Acceso denegado</title>'
-        . '<body style="font-family: sans-serif; padding: 2rem">'
-        . '<h1>Acceso denegado</h1>'
-        . '<p>Solo los moderadores pueden administrar los retos.</p>'
-        . '<p><a href="/index.php">Volver al catálogo</a></p></body></html>';
+    accesoDenegado('Solo los moderadores pueden administrar los retos.');
+}
+if (($cuenta['debe_cambiar_clave'] ?? false) === true) {
+    header('Location: /login.php?cambiar=1', true, 303);
     exit;
 }
 
@@ -147,95 +148,106 @@ $activos = count(array_filter($retos, static fn(array $reto): bool => $reto['act
 
 cabecera('Administración de retos', 'moderacion');
 ?>
-<div class="flex flex-wrap items-center justify-between gap-3">
+<?php migas([['Moderación', '/moderacion.php'], ['Administración de retos', null]]) ?>
+<div class="flex flex-wrap items-start justify-between gap-4">
     <div>
-        <a href="/moderacion.php" class="text-emerald-800 underline">← Panel de moderación</a>
-        <h1 class="mt-3 text-4xl font-bold text-emerald-950">Administración de retos</h1>
-        <p class="mt-2 text-stone-600">Sesión de <?= escapar((string) $cuenta['usuario']) ?>. Crea, edita, desactiva o elimina retos.</p>
+        <h1>Administración de retos</h1>
+        <p class="mt-3 max-w-prose text-base leading-relaxed text-suave">Sesión de <?= escapar((string) $cuenta['usuario']) ?>. Crea, edita, desactiva o elimina retos.</p>
     </div>
-    <p class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900"><?= count($retos) ?> retos · <?= $activos ?> activos</p>
+    <p class="w-fit rounded-full bg-niebla px-3 py-1 text-xs font-bold"><?= count($retos) ?> retos · <?= $activos ?> activos</p>
 </div>
 
 <?php if ($mensaje !== ''): ?>
-    <p role="status" class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"><?= escapar($mensaje) ?></p>
+    <p role="status" class="aviso aviso--exito mt-5"><?= escapar($mensaje) ?> <a href="/index.php">Ver el catálogo</a></p>
 <?php endif ?>
 <?php if ($error !== ''): ?>
-    <p role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"><?= escapar($error) ?></p>
+    <p role="alert" class="aviso aviso--error mt-5"><?= escapar($error) ?></p>
 <?php endif ?>
 
-<section class="mt-10" aria-labelledby="crear-reto">
-    <h2 id="crear-reto" class="text-2xl font-bold text-emerald-950">Crear reto</h2>
-    <form method="post" class="mt-4 grid gap-5 rounded-2xl border border-stone-200 bg-white p-6">
+<section class="mt-5" aria-labelledby="crear-reto">
+    <h2 id="crear-reto">Crear reto</h2>
+    <form method="post" class="rounded-xl border border-borde bg-white p-4 sm:p-6 max-w-3xl grid gap-4 mt-5">
         <input type="hidden" name="csrf" value="<?= escapar($_SESSION['csrf']) ?>">
         <input type="hidden" name="accion" value="crear">
+        <div class="campo">
+            <label for="nuevo-titulo">Título</label>
+            <input id="nuevo-titulo" name="titulo" maxlength="120" value="<?= escapar($borrador['titulo']) ?>" required>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="campo">
+                <label for="nuevo-categoria">Categoría</label>
+                <input id="nuevo-categoria" name="categoria" maxlength="40" value="<?= escapar($borrador['categoria']) ?>" required>
+            </div>
+            <div class="campo">
+                <label for="nuevo-puntos">Puntos</label>
+                <input id="nuevo-puntos" name="puntos" type="number" min="1" max="1000" value="<?= escapar($borrador['puntos']) ?>" required>
+            </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="campo">
+                <label for="nuevo-inicio">Fecha de inicio</label>
+                <input id="nuevo-inicio" name="inicio" type="date" value="<?= escapar($borrador['inicio']) ?>" required>
+            </div>
+            <div class="campo">
+                <label for="nuevo-fin">Fecha de cierre</label>
+                <input id="nuevo-fin" name="fin" type="date" value="<?= escapar($borrador['fin']) ?>" required>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="nuevo-descripcion">Descripción</label>
+            <textarea id="nuevo-descripcion" name="descripcion" maxlength="1000" rows="3" required><?= escapar($borrador['descripcion']) ?></textarea>
+        </div>
+        <div class="campo">
+            <label for="nuevo-evidencia">Evidencia esperada</label>
+            <textarea id="nuevo-evidencia" name="evidencia" maxlength="1000" rows="2" required><?= escapar($borrador['evidencia']) ?></textarea>
+        </div>
         <div>
-            <label class="block font-medium" for="nuevo-titulo">Título</label>
-            <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-titulo" name="titulo" maxlength="120" value="<?= escapar($borrador['titulo']) ?>" required>
+            <button class="boton boton--principal" type="submit">Crear reto</button>
         </div>
-        <div class="grid sm:grid-cols-2 gap-5">
-            <div>
-                <label class="block font-medium" for="nuevo-categoria">Categoría</label>
-                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-categoria" name="categoria" maxlength="40" value="<?= escapar($borrador['categoria']) ?>" required>
-            </div>
-            <div>
-                <label class="block font-medium" for="nuevo-puntos">Puntos</label>
-                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-puntos" name="puntos" type="number" min="1" max="1000" value="<?= escapar($borrador['puntos']) ?>" required>
-            </div>
-        </div>
-        <div class="grid sm:grid-cols-2 gap-5">
-            <div>
-                <label class="block font-medium" for="nuevo-inicio">Fecha de inicio</label>
-                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-inicio" name="inicio" type="date" value="<?= escapar($borrador['inicio']) ?>" required>
-            </div>
-            <div>
-                <label class="block font-medium" for="nuevo-fin">Fecha de cierre</label>
-                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-fin" name="fin" type="date" value="<?= escapar($borrador['fin']) ?>" required>
-            </div>
-        </div>
-        <div>
-            <label class="block font-medium" for="nuevo-descripcion">Descripción</label>
-            <textarea class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-descripcion" name="descripcion" maxlength="1000" rows="3" required><?= escapar($borrador['descripcion']) ?></textarea>
-        </div>
-        <div>
-            <label class="block font-medium" for="nuevo-evidencia">Evidencia esperada</label>
-            <textarea class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="nuevo-evidencia" name="evidencia" maxlength="1000" rows="2" required><?= escapar($borrador['evidencia']) ?></textarea>
-        </div>
-        <button class="justify-self-start rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white" type="submit">Crear reto</button>
     </form>
 </section>
 
-<section class="mt-10" aria-labelledby="lista-retos">
-    <h2 id="lista-retos" class="text-2xl font-bold text-emerald-950">Retos existentes</h2>
+<section class="mt-5" aria-labelledby="lista-retos">
+    <h2 id="lista-retos">Retos existentes</h2>
 
     <?php if ($retos === []): ?>
-        <p class="mt-4 rounded-2xl border border-dashed border-stone-300 p-8 text-center">Todavía no hay retos. Crea el primero con el formulario anterior.</p>
+        <p class="grid justify-items-start gap-3 rounded-xl border border-dashed border-slate-400 p-5 text-suave sm:p-7">Todavía no hay retos. Crea el primero con el formulario anterior.</p>
     <?php endif ?>
 
-    <div class="mt-4 space-y-5">
+    <div class="mt-3 divide-y divide-borde rounded-xl border border-borde bg-white">
         <?php foreach ($retos as $reto): ?>
             <?php $abrir = $retoEditando === $reto['id']; ?>
-            <article class="rounded-2xl border border-stone-200 bg-white p-6">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+            <article class="p-4 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <h3 class="text-xl font-bold text-emerald-950"><?= escapar($reto['titulo']) ?></h3>
-                        <p class="mt-1 text-sm text-stone-500">#<?= $reto['id'] ?> · <?= escapar($reto['categoria']) ?> · <?= $reto['puntos'] ?> pts · <?= escapar($reto['inicio']) ?> → <?= escapar($reto['fin']) ?></p>
+                        <h3 class="wrap-anywhere"><?= escapar($reto['titulo']) ?></h3>
+                        <p class="mt-1 flex flex-wrap gap-2 text-sm text-suave">
+                            <span>#<?= $reto['id'] ?></span>
+                            <span><?= escapar($reto['categoria']) ?></span>
+                            <span><?= $reto['puntos'] ?> pts</span>
+                            <span>
+                                <time datetime="<?= escapar($reto['inicio']) ?>"><?= fechaLegible($reto['inicio']) ?></time>
+                                –
+                                <time datetime="<?= escapar($reto['fin']) ?>"><?= fechaLegible($reto['fin']) ?></time>
+                            </span>
+                        </p>
                     </div>
-                    <span class="rounded-full px-3 py-1 text-sm font-bold <?= $reto['activo'] === 1 ? 'bg-emerald-100 text-emerald-900' : 'bg-stone-200 text-stone-700' ?>">
+                    <p class="estado estado--<?= $reto['activo'] === 1 ? 'abierto' : 'cerrado' ?>">
                         <?= $reto['activo'] === 1 ? 'Activo' : 'Inactivo' ?>
-                    </span>
+                    </p>
                 </div>
 
-                <p class="mt-3 text-sm text-stone-600">
+                <p class="mt-2 text-sm text-suave">
                     <?= $reto['participaciones'] ?> participación(es) ·
                     <?= $reto['pendientes'] ?> pendiente(s) de revisión.
                 </p>
 
-                <div class="mt-4 flex flex-wrap items-center gap-3">
+                <div class="mt-3 flex flex-wrap gap-2">
                     <form method="post">
                         <input type="hidden" name="csrf" value="<?= escapar($_SESSION['csrf']) ?>">
                         <input type="hidden" name="reto_id" value="<?= $reto['id'] ?>">
                         <input type="hidden" name="accion" value="<?= $reto['activo'] === 1 ? 'desactivar' : 'activar' ?>">
-                        <button class="rounded-xl border border-emerald-900 px-4 py-2 font-bold text-emerald-900" type="submit">
+                        <button class="boton boton--secundario" type="submit">
                             <?= $reto['activo'] === 1 ? 'Desactivar' : 'Reactivar' ?>
                         </button>
                     </form>
@@ -243,51 +255,53 @@ cabecera('Administración de retos', 'moderacion');
                         <input type="hidden" name="csrf" value="<?= escapar($_SESSION['csrf']) ?>">
                         <input type="hidden" name="reto_id" value="<?= $reto['id'] ?>">
                         <input type="hidden" name="accion" value="eliminar">
-                        <button class="rounded-xl border border-red-800 px-4 py-2 font-bold text-red-800 disabled:opacity-50" type="submit" <?= $reto['participaciones'] > 0 ? 'disabled title="Tiene participaciones; desactívalo para conservar el historial."' : '' ?>>
+                        <button class="boton boton--peligro" type="submit" <?= $reto['participaciones'] > 0 ? 'disabled title="Tiene participaciones; desactívalo para conservar el historial."' : '' ?>>
                             Eliminar
                         </button>
                     </form>
                 </div>
 
-                <details class="mt-4 border-t border-stone-100 pt-4" <?= $abrir ? 'open' : '' ?>>
-                    <summary class="cursor-pointer font-bold text-emerald-800">Editar reto</summary>
-                    <form method="post" class="mt-4 grid gap-4">
+                <details class="mt-3 [&_summary]:w-fit [&_summary]:cursor-pointer [&_summary]:font-semibold [&_summary]:text-marca [&_form]:mt-3" <?= $abrir ? 'open' : '' ?>>
+                    <summary>Editar reto</summary>
+                    <form method="post" class="rounded-xl border border-borde bg-white p-4 sm:p-6 max-w-3xl grid gap-4">
                         <input type="hidden" name="csrf" value="<?= escapar($_SESSION['csrf']) ?>">
                         <input type="hidden" name="reto_id" value="<?= $reto['id'] ?>">
                         <input type="hidden" name="accion" value="actualizar">
+                        <div class="campo">
+                            <label for="titulo-<?= $reto['id'] ?>">Título</label>
+                            <input id="titulo-<?= $reto['id'] ?>" name="titulo" maxlength="120" value="<?= escapar($reto['titulo']) ?>" required>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="campo">
+                                <label for="categoria-<?= $reto['id'] ?>">Categoría</label>
+                                <input id="categoria-<?= $reto['id'] ?>" name="categoria" maxlength="40" value="<?= escapar($reto['categoria']) ?>" required>
+                            </div>
+                            <div class="campo">
+                                <label for="puntos-<?= $reto['id'] ?>">Puntos</label>
+                                <input id="puntos-<?= $reto['id'] ?>" name="puntos" type="number" min="1" max="1000" value="<?= $reto['puntos'] ?>" required>
+                            </div>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="campo">
+                                <label for="inicio-<?= $reto['id'] ?>">Fecha de inicio</label>
+                                <input id="inicio-<?= $reto['id'] ?>" name="inicio" type="date" value="<?= escapar($reto['inicio']) ?>" required>
+                            </div>
+                            <div class="campo">
+                                <label for="fin-<?= $reto['id'] ?>">Fecha de cierre</label>
+                                <input id="fin-<?= $reto['id'] ?>" name="fin" type="date" value="<?= escapar($reto['fin']) ?>" required>
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="descripcion-<?= $reto['id'] ?>">Descripción</label>
+                            <textarea id="descripcion-<?= $reto['id'] ?>" name="descripcion" maxlength="1000" rows="3" required><?= escapar($reto['descripcion']) ?></textarea>
+                        </div>
+                        <div class="campo">
+                            <label for="evidencia-<?= $reto['id'] ?>">Evidencia esperada</label>
+                            <textarea id="evidencia-<?= $reto['id'] ?>" name="evidencia" maxlength="1000" rows="2" required><?= escapar($reto['evidencia']) ?></textarea>
+                        </div>
                         <div>
-                            <label class="block font-medium" for="titulo-<?= $reto['id'] ?>">Título</label>
-                            <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="titulo-<?= $reto['id'] ?>" name="titulo" maxlength="120" value="<?= escapar($reto['titulo']) ?>" required>
+                            <button class="boton boton--principal" type="submit">Guardar cambios</button>
                         </div>
-                        <div class="grid sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block font-medium" for="categoria-<?= $reto['id'] ?>">Categoría</label>
-                                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="categoria-<?= $reto['id'] ?>" name="categoria" maxlength="40" value="<?= escapar($reto['categoria']) ?>" required>
-                            </div>
-                            <div>
-                                <label class="block font-medium" for="puntos-<?= $reto['id'] ?>">Puntos</label>
-                                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="puntos-<?= $reto['id'] ?>" name="puntos" type="number" min="1" max="1000" value="<?= $reto['puntos'] ?>" required>
-                            </div>
-                        </div>
-                        <div class="grid sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block font-medium" for="inicio-<?= $reto['id'] ?>">Fecha de inicio</label>
-                                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="inicio-<?= $reto['id'] ?>" name="inicio" type="date" value="<?= escapar($reto['inicio']) ?>" required>
-                            </div>
-                            <div>
-                                <label class="block font-medium" for="fin-<?= $reto['id'] ?>">Fecha de cierre</label>
-                                <input class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="fin-<?= $reto['id'] ?>" name="fin" type="date" value="<?= escapar($reto['fin']) ?>" required>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block font-medium" for="descripcion-<?= $reto['id'] ?>">Descripción</label>
-                            <textarea class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="descripcion-<?= $reto['id'] ?>" name="descripcion" maxlength="1000" rows="3" required><?= escapar($reto['descripcion']) ?></textarea>
-                        </div>
-                        <div>
-                            <label class="block font-medium" for="evidencia-<?= $reto['id'] ?>">Evidencia esperada</label>
-                            <textarea class="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3" id="evidencia-<?= $reto['id'] ?>" name="evidencia" maxlength="1000" rows="2" required><?= escapar($reto['evidencia']) ?></textarea>
-                        </div>
-                        <button class="justify-self-start rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white" type="submit">Guardar cambios</button>
                     </form>
                 </details>
             </article>

@@ -4,8 +4,8 @@ Proyecto 05 de Aplicaciones de Internet 2026. Las campañas ecológicas suelen r
 
 ## Funcionalidades
 
-- Catálogo de retos con búsqueda por texto, filtro por categoría y detalle.
-- Registro e inicio de sesión con contraseñas protegidas mediante `password_hash()` / `password_verify()`.
+- Catálogo de retos con búsqueda, filtros removibles, orden por cierre, puntos o fecha de alta, y detalle según vigencia.
+- Registro de participantes, inicio de sesión y configuración inicial del administrador con cambio de contraseña obligatorio.
 - Registro persistente de participaciones con evidencia de 10 a 1000 caracteres, prevención de duplicados y validación de fechas en la zona `America/Mexico_City`.
 - Historial privado de participaciones y consulta de puntos y motivos de revisión.
 - Moderación de evidencias con aprobación o rechazo, protección CSRF y prohibición de validar la evidencia propia.
@@ -18,23 +18,40 @@ Quedan fuera del alcance las recompensas monetarias y la verificación automáti
 
 ## Tecnologías
 
-HTML5, Tailwind CSS (CDN), Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
+HTML5, Tailwind CSS 4 compilado, DM Sans y Fraunces de Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
 
 ## Requisitos
 
 - PHP 8.1 o superior con las extensiones `pdo_sqlite` y `sqlite3`.
-- Python 3 únicamente para ejecutar las pruebas HTTP.
-- Navegador con conexión a internet para cargar Tailwind CSS y las fuentes desde CDN.
+- Python 3 para ejecutar la suite completa, incluidas las pruebas HTTP.
+- Navegador moderno. Tailwind se sirve desde `public/assets/tailwind.css`. Para cargar las fuentes de Google se necesita internet, con fuentes de respaldo cuando no hay conexión.
+
+Para regenerar Tailwind después de cambiar las vistas, ejecutar `npm ci` y `npm run build:css` con Node.js 20 o superior. El CSS compilado viene incluido en el repositorio.
 
 ## Ejecución local
+
+1. Abre EcoReto en la rama `feature/final` o clónala con `git clone --branch feature/final https://github.com/MarioDiazRamos/EcoReto.git`. Una vez publicado el release, en un equipo nuevo clona el repositorio y selecciona la etiqueta estable.
 
 ```sh
 git clone https://github.com/MarioDiazRamos/EcoReto.git
 cd EcoReto
+git switch --detach v1.0.0
+```
+
+2. Verifica `php -v` y `php -m`. Inicia el servidor desde esa carpeta.
+
+```sh
 php -S 127.0.0.1:8000 -t public
 ```
 
-Abrir `http://127.0.0.1:8000/index.php`. En la primera petición se crea `storage/ecoreto.sqlite`, se aplican las migraciones y se siembran los seis retos de demostración. Detener el servidor con `Ctrl+C`.
+3. Abre `http://127.0.0.1:8000/index.php`. La primera petición crea `storage/ecoreto.sqlite`, aplica las migraciones e inserta los seis retos de demostración. Detén el servidor con `Ctrl+C`.
+
+No hay variables obligatorias. Puedes establecer `ECORETO_DB` para usar otra base SQLite y `ECORETO_SESIONES` para usar otra carpeta de sesiones. El esquema completo está en [database/schema.sql](database/schema.sql) y las semillas en [src/retos.php](src/retos.php).
+
+### Participantes y administrador inicial
+
+- Para registrarte como participante, usa [la pantalla de registro](http://127.0.0.1:8000/registro.php) o el enlace en `/login.php`.
+- Para configurar un administrador, ejecuta `php scripts/crear_admin.php` en la terminal. El comando crea `admin` e imprime una contraseña temporal aleatoria una sola vez. Inicia sesión y reemplázala antes de abrir moderación o administración. La contraseña nueva debe tener al menos 12 caracteres y hasta 72 bytes. Volver a ejecutar el comando conserva la cuenta y su contraseña.
 
 ### Cuentas de demostración
 
@@ -61,49 +78,36 @@ Flujo de demostración:
 5. Abrir `/ranking.php` para comprobar el ranking real por persona y grupo.
 6. Abrir `/admin_retos.php` para crear, editar, desactivar o eliminar retos.
 
-### Reiniciar la base local
+### Usar una base de demostración aislada
 
-La base está fuera de la raíz pública y excluida de Git. Para volver a empezar:
+La base y las sesiones quedan fuera de la raíz pública y de Git. Para empezar con una base aparte, configura `ECORETO_DB` con una ruta nueva en la terminal donde ejecutes los scripts y el servidor.
 
-```sh
-rm -f storage/ecoreto.sqlite
+```powershell
+$env:ECORETO_DB = "$PWD/storage/ecoreto-demo.sqlite"
 php scripts/crear_usuarios_demo.php
+php -S 127.0.0.1:8000 -t public
 ```
 
-La siguiente petición vuelve a crear el esquema y los retos semilla. También se puede indicar otra ubicación con la variable `ECORETO_DB`.
+En macOS o Linux, usa `export ECORETO_DB="$PWD/storage/ecoreto-demo.sqlite"` antes de los mismos comandos PHP.
 
 ## Pruebas
 
-Suite completa (PHP y HTTP, con servidor y base temporal aislada):
+La suite ejecuta nueve archivos PHP y cuatro scripts HTTP con bases en memoria o temporales.
 
 ```sh
-bash tests/ejecutar_todas.sh
+python tests/ejecutar_todas.py
 ```
 
-Pruebas individuales:
-
-```sh
-php tests/smoke.php
-php tests/participaciones_db.php
-php tests/participaciones_funciones.php
-php tests/participaciones_fechas.php
-php tests/participaciones_integracion.php
-php tests/retos_admin.php
-php tests/ranking.php
-python3 tests/moderacion_http.py
-python3 tests/admin_retos_http.py
-python3 tests/http_smoke.py http://127.0.0.1:8000
-```
-
-Resultados de la revisión actual (29/11/2026): 91 comprobaciones PHP correctas, 41 comprobaciones HTTP del catálogo y dos recorridos HTTP completos de moderación y administración. Las pruebas HTTP levantan servidores con copias temporales del proyecto, por lo que no modifican la base local.
+Usa `python3` si así se invoca Python 3 en tu equipo. `bash tests/ejecutar_todas.sh` sigue disponible. Consulta la [matriz por caso y la evidencia](docs/ENTREGA-FINAL.md#5-evidencia-de-pruebas).
 
 ## Estructura
 
 ```text
-public/       Páginas y punto de entrada del servidor
-src/          Funciones de catálogo, participaciones, moderación, retos y ranking
-database/     Migraciones SQL idempotentes
-scripts/      Cuentas de demostración y comprobación de autenticación
+public/       Páginas y recursos servidos por PHP
+styles/       Tema y entrada de compilación de Tailwind
+src/          Catálogo, cuentas, participaciones, moderación, retos y ranking
+database/     Migraciones SQL idempotentes y esquema completo
+scripts/      Configuración inicial y cuentas de demostración
 storage/      Base SQLite y sesiones locales (excluidas de Git)
 tests/        Pruebas PHP y HTTP
 docs/         Backlog, modelo de datos y documentos de entrega
@@ -119,4 +123,5 @@ docs/         Backlog, modelo de datos y documentos de entrega
 - [HU-05: ranking y estadísticas](docs/HU-05.md)
 - [Integrantes y responsabilidades](docs/EQUIPO.md)
 - [Primera entrega](docs/ENTREGA-01.md)
+- [Reconstrucción de la segunda revisión](docs/ENTREGA-02.md)
 - [Historias de usuario](https://github.com/MarioDiazRamos/EcoReto/issues)

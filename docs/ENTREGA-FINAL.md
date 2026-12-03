@@ -1,137 +1,104 @@
 # EcoReto — Entrega final
 
-**Proyecto:** 05 — EcoReto · Aplicaciones de Internet 2026  
-**Fecha de esta revisión:** 29 de noviembre de 2026  
-**Equipo:** Francisco Javier Zavala Martinez; Juan Rodolfo Mozqueda Lozano; Karlo Silvestre De la cruz Flores; Mario Diaz Ramos  
-**Repositorio:** https://github.com/MarioDiazRamos/EcoReto  
-**Rama de integración:** `develop`  
-**Demostración local:** `http://127.0.0.1:8000/index.php`
+- **Proyecto** · 05 — EcoReto, Aplicaciones de Internet 2026
+- **Equipo** · Francisco Javier Zavala Martinez, Juan Rodolfo Mozqueda Lozano, Karlo Silvestre De la cruz Flores y Mario Diaz Ramos
+- **Revisión** · 3 de diciembre de 2026. Verificación local el 2 de diciembre
+- **Repositorio** · [EcoReto en GitHub](https://github.com/MarioDiazRamos/EcoReto)
+- **Rama de integración** · `develop`. Preparación en `feature/final`
+- **Demostración local** · `http://127.0.0.1:8000/index.php`
 
-## Objetivo y alcance
+## 1. Objetivo de esta entrega
 
-Completar el MVP de EcoReto: catálogo navegable, registro autenticado de evidencias, moderación con asignación transaccional de puntos, administración de retos y ranking real por persona y grupo.
+Demostrar el MVP completo con SQLite real. Una persona puede explorar retos, registrar una evidencia y consultar su estado. Un moderador puede revisar la evidencia y administrar los retos. Una aprobación se refleja en el historial y en el ranking, incluso después de recargar.
 
-## Funcionalidades entregadas
+## 2. Funcionalidades implementadas
 
-| Historia | Funcionalidad | Implementación | Estado |
+| Historia/Issue | Qué hace | Responsable | Rama feature | PR | Estado |
+|---|---|---|---|---|---|
+| [HU-01 · #1](https://github.com/MarioDiazRamos/EcoReto/issues/1) | Catálogo, búsqueda, filtros y detalle. La preparación final agrega estados, destacado, orden y navegación responsiva con Tailwind y Google Fonts. | Mario Diaz Ramos. Rediseño por Karlo Silvestre De la cruz Flores | `feature/catalogo-navegacion`, `feature/final` | [#8](https://github.com/MarioDiazRamos/EcoReto/pull/8) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para el rediseño | Base integrada. Rediseño pendiente de revisión |
+| [HU-02 · #2](https://github.com/MarioDiazRamos/EcoReto/issues/2) | Registro e historial de evidencias en SQLite, con privacidad, vigencia y control de duplicados. | Karlo Silvestre De la cruz Flores | `feature/HU-02-participaciones`, `feature/HU-02-validacion-fechas` | [#14](https://github.com/MarioDiazRamos/EcoReto/pull/14), [#16](https://github.com/MarioDiazRamos/EcoReto/pull/16) | Integrada |
+| [HU-03 · #3](https://github.com/MarioDiazRamos/EcoReto/issues/3) | Sesiones y moderación. La preparación final incorpora registro y configuración segura del administrador inicial. | Juan Rodolfo Mozqueda Lozano. Cambios de cuentas por Karlo Silvestre De la cruz Flores | `feature/hu-03-autenticacion-moderacion`, `feature/hu-03-moderacion-participaciones`, `feature/final` | [#11](https://github.com/MarioDiazRamos/EcoReto/pull/11), [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para los cambios de cuentas | Base integrada. Cambios de cuentas pendientes de revisión |
+| [HU-04 · #4](https://github.com/MarioDiazRamos/EcoReto/issues/4) | Alta, edición, activación, desactivación y borrado protegido de retos. | Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
+| [HU-05 · #5](https://github.com/MarioDiazRamos/EcoReto/issues/5) | Ranking y estadísticas reales por persona y grupo. | Mario Diaz Ramos, con integración por Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
+| [HU-06 · #6](https://github.com/MarioDiazRamos/EcoReto/issues/6) | Asigna puntos por aprobación mediante una transacción y protege contra duplicados. | Juan Rodolfo Mozqueda Lozano | `feature/hu-03-moderacion-participaciones` | [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) | Integrada |
+| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Instalación reproducible, esquema, suite y evidencia final. | Francisco Javier Zavala Martinez y equipo. Preparación de entrega por Karlo Silvestre De la cruz Flores | `feature/final` | [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) | Verificada localmente. Pendiente de revisión |
+
+## 3. Instrucciones para ejecutar
+
+1. Verifica PHP 8.1 o superior con `pdo_sqlite` y `sqlite3`. Python 3 se usa para las pruebas. Node.js 20 o superior se usa solo para regenerar Tailwind.
+2. Para revisar la preparación, abre el repositorio local en `feature/final` o ejecuta `git clone --branch feature/final https://github.com/MarioDiazRamos/EcoReto.git`. Tras publicar el release, selecciona `v1.0.0` con `git switch --detach v1.0.0`.
+3. Si quieres preparar el ranking por grupo, ejecuta `php scripts/crear_usuarios_demo.php`. El comando inicializa SQLite e imprime las claves de `rodo_demo` y `mod_demo` al crearlas. Guárdalas fuera del repositorio.
+4. Inicia `php -S 127.0.0.1:8000 -t public` y abre `http://127.0.0.1:8000/index.php`. La aplicación aplica las migraciones y las semillas automáticamente. No hay variables obligatorias. `ECORETO_DB` y `ECORETO_SESIONES` permiten aislar la demostración.
+5. Para probar el alta desde la interfaz, abre `/registro.php`. Para configurar el administrador inicial, ejecuta `php scripts/crear_admin.php` y usa la clave temporal generada para ingresar como `admin`. Cambia la contraseña en `/login.php` para habilitar los paneles protegidos.
+
+El [README](../README.md#ejecución-local) incluye un ejemplo de base aislada para Windows y macOS/Linux. El CSS compilado se incluye en el repositorio.
+
+## 4. Modelo de datos y cambios en esta revisión
+
+El modelo relaciona grupos, participantes, retos, participaciones, validaciones y puntos. `ajustes` conserva la marca de siembra. La migración `005` agrega `credenciales_cuenta`, con una fila por cuenta cuando hace falta registrar si debe cambiar su contraseña. Las contraseñas se guardan mediante hash. Un reto con historial se puede desactivar y su borrado queda bloqueado.
+
+[Modelo de datos](MODELO.md) · [Esquema completo SQLite](../database/schema.sql) · [Migración 005](../database/005_seguridad_cuentas.sql) · [Datos semilla sintéticos](../src/retos.php)
+
+## 5. Evidencia de pruebas
+
+Ejecuta `python tests/ejecutar_todas.py` desde la raíz. El 2 de diciembre, la ejecución en Windows con PHP 8.4 y Python 3.12 completó nueve archivos PHP y cuatro scripts HTTP. El recorrido del catálogo dio **58 comprobaciones correctas** y **30 rutas internas**. La suite usa bases aisladas.
+
+| ID | Acción | Resultado esperado | Resultado obtenido | Evidencia | Estado |
+|---|---|---|---|---|---|
+| T-01 | Abrir el catálogo con una base nueva | Seis retos con fechas, puntos y estado | HTTP 200, seis tarjetas y orden explícito | [Prueba HTTP](../tests/http_smoke.py) | Aprobada |
+| T-02 | Buscar `agua` y quitar el filtro | Resultados filtrados y control para volver al catálogo | Se mostró la coincidencia y el enlace “Quitar la búsqueda” | [Prueba HTTP](../tests/http_smoke.py) | Aprobada |
+| T-03 | Enviar una categoría inválida, un identificador negativo o consultar un reto inexistente | HTTP 400 para entradas inválidas y 404 para reto inexistente | Se observaron los códigos esperados y un mensaje de recuperación | [Prueba HTTP](../tests/http_smoke.py) | Aprobada · negativa |
+| T-04 | Registrar una evidencia válida y reabrir SQLite | Una participación persistente en estado pendiente | Se recuperó la participación después de reabrir la base | [Prueba de integración](../tests/participaciones_integracion.php) | Aprobada |
+| T-05 | Participar fuera de la vigencia o repetir el envío | Rechazo y conservación de los registros válidos | Los rechazos dejaron la base intacta y se aceptaron el primer y último día | [Prueba de fechas](../tests/participaciones_fechas.php) | Aprobada · negativa y de borde |
+| T-06 | Consultar una participación pendiente en el ranking | La evidencia pendiente suma cero puntos | La persona permaneció con cero puntos y sin aprobaciones | [Prueba de ranking](../tests/ranking.php) | Aprobada |
+| T-07 | Aprobar una evidencia dos veces | Una aprobación exitosa, segundo intento HTTP 409, un solo asiento de puntos | Segundo intento rechazado y un único asiento persistente | [Prueba de moderación](../tests/moderacion_http.py) | Aprobada · negativa |
+| T-08 | Moderar sin permisos, sin CSRF o una evidencia propia | HTTP 403 por rol o CSRF y HTTP 409 por evidencia propia | Se observaron los tres rechazos | [Prueba de moderación](../tests/moderacion_http.py) | Aprobada · negativa |
+| T-09 | Iniciar sesión con la clave temporal del administrador | Redirección al cambio de contraseña. Acceso a los paneles después de cambiarla | Ambos paneles quedaron bloqueados hasta completar el cambio | [Prueba de cuentas](../tests/cuentas_http.py) | Aprobada · límite de acceso |
+| T-10 | Registrar una cuenta desde la interfaz | Alta de participante que puede iniciar sesión sin permisos administrativos | Inicio de sesión correcto y panel de administración bloqueado | [Prueba de cuentas](../tests/cuentas_http.py) | Aprobada |
+| T-11 | Editar un reto e intentar borrar uno con participaciones | Edición guardada y borrado protegido | Cambios persistentes y reto con historial conservado | [Prueba del CRUD](../tests/admin_retos_http.py) | Aprobada · negativa |
+| T-12 | Aplicar `schema.sql` en SQLite vacío | Mismo esquema que las migraciones | Tablas, índices y restricciones equivalentes | [Prueba de esquema](../tests/participaciones_db.php) | Aprobada |
+| T-13 | Abrir catálogo, ranking y registro en escritorio o móvil | Sin desbordamiento de la página. Menú móvil abre y cierra con Esc | Verificado en Chrome a 320, 390 y 1366 px, según la pantalla. Cargaron DM Sans y Fraunces | [Escritorio](evidencias/revision-final/10_catalogo-tailwind-escritorio.png), [móvil](evidencias/revision-final/11_catalogo-tailwind-movil.png), [ranking con 45 puntos](evidencias/revision-final/12_ranking-tailwind.png), [registro](evidencias/revision-final/13_registro-tailwind.png) | Aprobada |
+
+[Salida completa de la suite](evidencias/revision-final/resultados.txt)
+
+**Incidencias corregidas**
+
+- En Windows la prueba de cuentas intentaba borrar una base SQLite que seguía abierta por la conexión compartida. Ahora usa una conexión en memoria. La suite completa termina correctamente.
+- El prototipo del rediseño reemplazaba Tailwind. Esta versión usa Tailwind compilado y fuentes de Google en todas las vistas.
+- La clave inicial conocida se sustituyó por una aleatoria que se genera mediante CLI. Las pruebas cubren la reserva del usuario `admin`, el alta única y el cambio obligatorio.
+
+## 6. GitHub y release
+
+- Base de integración de esta rama: [`54deae3`](https://github.com/MarioDiazRamos/EcoReto/commit/54deae3). Historial por funcionalidad en los PR de la tabla y en los [issues de EcoReto](https://github.com/MarioDiazRamos/EcoReto/issues).
+- La preparación separa el [commit del rediseño](https://github.com/MarioDiazRamos/EcoReto/commit/24b391c) del [commit de cuentas](https://github.com/MarioDiazRamos/EcoReto/commit/8534cf0). El [PR #21](https://github.com/MarioDiazRamos/EcoReto/pull/21) es la referencia del trabajo original.
+- El [PR #22](https://github.com/MarioDiazRamos/EcoReto/pull/22) lleva `feature/final` a `develop` y está abierto para revisión del equipo.
+- Tras integrar las funcionalidades, crear `release/1.0.0` desde `develop`, abrir PR a `master`, etiquetar el commit fusionado como `v1.0.0` y reintegrar los ajustes del release a `develop` mediante PR. Registrar aquí los enlaces al publicarlos.
+
+## 7. Problemas conocidos, pendientes y riesgos
+
+- El catálogo y los formularios funcionan sin internet con Tailwind local. Si Google Fonts no responde, el navegador usa las fuentes de respaldo.
+- Las evidencias se revisan manualmente y son de texto. Para ensayar con un reto vencido, crea un reto de demostración con vigencia actual desde el panel.
+- La salida HTTP cubre HTML, sesión y persistencia. Las capturas y las comprobaciones en Chrome acompañan esa evidencia visual.
+- La demo usa el servidor PHP local y una base aislada. La publicación del release en GitHub sigue pendiente.
+
+## 8. Participación por integrante
+
+| Integrante | Tarea | Commit | Evidencia |
 |---|---|---|---|
-| HU-01 | Catálogo, búsqueda, filtros, detalle y navegación | `src/catalogo.php`, `public/index.php`, `public/reto.php` | Integrada |
-| HU-02 | Registro y consulta persistente de participaciones | `src/participaciones.php`, `public/participar.php`, `public/pendiente.php` | Integrada |
-| HU-03 | Autenticación, roles y moderación | `src/autenticacion.php`, `src/moderacion.php`, `public/login.php`, `public/moderacion.php` | Integrada y ampliada |
-| HU-04 | Administración de retos (CRUD) | `src/retos_admin.php`, `public/admin_retos.php`, `database/004_administracion.sql` | Implementada y probada |
-| HU-05 | Ranking y estadísticas reales | `src/ranking.php`, `public/ranking.php` | Implementada y probada |
-| HU-06 | Puntos por aprobación sin duplicaciones | `src/moderacion.php`, tablas `validaciones` y `puntos` | Integrada |
-| HU-07 | Pruebas, instalación y entrega | `tests/`, `scripts/`, documentación | Completa en el árbol de trabajo |
+| Mario Diaz Ramos | Catálogo, búsqueda y navegación. Responsable de mostrar el ranking | [`8c8374b`](https://github.com/MarioDiazRamos/EcoReto/commit/8c8374b) | [PR #8](https://github.com/MarioDiazRamos/EcoReto/pull/8) y T-01/T-02 |
+| Karlo Silvestre De la cruz Flores | Persistencia de participaciones, validación de fechas, interfaz y cuentas | [`7ff58e2`](https://github.com/MarioDiazRamos/EcoReto/commit/7ff58e2), [`a736418`](https://github.com/MarioDiazRamos/EcoReto/commit/a736418), [`24b391c`](https://github.com/MarioDiazRamos/EcoReto/commit/24b391c) y [`8534cf0`](https://github.com/MarioDiazRamos/EcoReto/commit/8534cf0) | [PR #14](https://github.com/MarioDiazRamos/EcoReto/pull/14), [PR #22](https://github.com/MarioDiazRamos/EcoReto/pull/22), T-04/T-05 y capturas |
+| Juan Rodolfo Mozqueda Lozano | Permisos, moderación y puntos | [`7df64bd`](https://github.com/MarioDiazRamos/EcoReto/commit/7df64bd) | [PR #15](https://github.com/MarioDiazRamos/EcoReto/pull/15) y T-07/T-08 |
+| Francisco Javier Zavala Martinez | Administración de retos e integración de ranking y entrega | [`cf6b61a`](https://github.com/MarioDiazRamos/EcoReto/commit/cf6b61a) | [PR #19](https://github.com/MarioDiazRamos/EcoReto/pull/19) y T-11 |
 
-## Flujos principales
+## 9. Guion de demostración
 
-1. **Catálogo:** búsqueda por texto normalizada, filtro por categoría, detalle con estado Abierto, Próximamente o Cerrado.
-2. **Participación:** sólo con sesión iniciada; evidencia de 10 a 1000 caracteres; fechas de Ciudad de México; sin duplicados por persona y reto.
-3. **Moderación:** el moderador no puede revisar su propia evidencia; la aprobación cambia el estado, registra la validación y crea el asiento de puntos en una sola transacción.
-4. **Historial:** cada persona consulta únicamente sus evidencias, con estado, puntos y motivo de la revisión.
-5. **Administración:** alta, edición, activación, desactivación y borrado protegido de retos.
-6. **Ranking:** suma de puntos aprobados por persona y por grupo, con empates y estadísticas generales.
+Antes de iniciar, preparar una base aislada, las dos cuentas demo y un reto abierto que todavía no tenga participaciones.
 
-## Instalación y ejecución
-
-Requisitos: PHP 8.1 o superior con `pdo_sqlite` y `sqlite3`; Python 3 para las pruebas HTTP; navegador con internet para los estilos CDN.
-
-```sh
-git clone https://github.com/MarioDiazRamos/EcoReto.git
-cd EcoReto
-php -S 127.0.0.1:8000 -t public
-```
-
-Abrir `http://127.0.0.1:8000/index.php`. La primera petición crea `storage/ecoreto.sqlite`, aplica las migraciones y siembra seis retos.
-
-Cuentas de demostración:
-
-```sh
-php scripts/crear_usuarios_demo.php
-```
-
-El comando imprime las claves de `rodo_demo` (participante) y `mod_demo` (moderador) y crea dos grupos de ejemplo.
-
-## Demostración sugerida
-
-1. Abrir el catálogo y buscar `agua`; probar el filtro `Residuos`.
-2. Abrir un reto y mostrar su estado y puntos.
-3. Iniciar sesión como `rodo_demo`.
-4. Registrar una evidencia en un reto abierto; comprobar el mensaje de estado pendiente y cero puntos.
-5. Consultar `/pendiente.php` y el detalle de la participación.
-6. Cerrar sesión e iniciar como `mod_demo`.
-7. En `/moderacion.php`, revisar la evidencia y aprobarla.
-8. Volver a la cuenta de participante y comprobar estado Aprobada y puntos otorgados.
-9. Abrir `/ranking.php` y mostrar el ranking por persona y por grupo.
-10. En `/admin_retos.php`, crear un reto, editarlo, desactivarlo y reactivarlo; intentar eliminar un reto con participaciones y explicar la protección del historial.
-
-## Matriz de pruebas
-
-Suite completa:
-
-```sh
-bash tests/ejecutar_todas.sh
-```
-
-| Archivo | Tipo | Comprobaciones | Qué verifica |
-|---|---|---|---|
-| `tests/smoke.php` | PHP | 14 | Catálogo semilla aislado, búsqueda, filtros, validación y escape |
-| `tests/participaciones_db.php` | PHP | 6 | Esquema, claves foráneas, estado inicial y restricciones |
-| `tests/participaciones_funciones.php` | PHP | 16 | Registro, privacidad, duplicados, límites y UTF-8 |
-| `tests/participaciones_fechas.php` | PHP | 10 | Vigencias, días límite, retos inactivos y zona horaria |
-| `tests/participaciones_integracion.php` | PHP | 10 | Autenticación, persistencia y escape de extremo a extremo |
-| `tests/retos_admin.php` | PHP | 21 | CRUD, fechas reales, puntos, borrado protegido y siembra única |
-| `tests/ranking.php` | PHP | 14 | Puntos aprobados, empates, grupos y estadísticas |
-| `tests/moderacion_http.py` | HTTP | Recorrido completo | Roles, CSRF, aprobación, rechazo, autoría, reversión y puntos |
-| `tests/admin_retos_http.py` | HTTP | Recorrido completo | Autorización, CSRF, alta, edición, activación y borrado |
-| `tests/http_smoke.py` | HTTP | 41 | Rutas, formularios, errores 400/404, escape, ranking y navegación |
-
-**Resultado:** 91 comprobaciones PHP correctas, 41 comprobaciones HTTP del catálogo correctas y dos recorridos HTTP completos sin fallos. Las pruebas aíslan la base mediante `ECORETO_DB` y copias temporales del proyecto.
-
-La salida de la última ejecución está en [evidencias/revision-final/resultados.txt](evidencias/revision-final/resultados.txt).
-
-## Capturas de pantalla
-
-| Captura | Pantalla |
-|---|---|
-| [01_catalogo.png](evidencias/revision-final/01_catalogo.png) | Catálogo con búsqueda y filtros |
-| [02_busqueda_agua.png](evidencias/revision-final/02_busqueda_agua.png) | Búsqueda por `agua` |
-| [03_detalle_reto.png](evidencias/revision-final/03_detalle_reto.png) | Detalle de un reto abierto |
-| [04_ranking_real.png](evidencias/revision-final/04_ranking_real.png) | Ranking real por persona y grupo |
-| [05_historial_participante.png](evidencias/revision-final/05_historial_participante.png) | Historial con una evidencia aprobada y una pendiente |
-| [06_moderacion_pendientes.png](evidencias/revision-final/06_moderacion_pendientes.png) | Panel de moderación con evidencia pendiente |
-| [07_admin_retos.png](evidencias/revision-final/07_admin_retos.png) | Administración de retos con CRUD |
-| [08_login.png](evidencias/revision-final/08_login.png) | Inicio de sesión |
-| [09_formulario_participacion.png](evidencias/revision-final/09_formulario_participacion.png) | Formulario de participación |
-
-Las capturas se generaron con Chrome sin interfaz sobre una base temporal y datos de demostración. No forman parte de la suite automatizada.
-
-## Calidad y seguridad
-
-- Consultas preparadas PDO en todas las escrituras.
-- Escape HTML con `htmlspecialchars(ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')`.
-- CSRF en todos los formularios de escritura y rotación del token tras cada operación.
-- Contraseñas con `password_hash()` y verificación con `password_verify()`.
-- Regeneración del identificador de sesión al iniciar sesión.
-- Sesiones almacenadas en `storage/sessions` para evitar fallos en instalaciones donde `/var/lib/php/sessions` no es escribible.
-- Autorización por rol comprobada en el servidor, no sólo en la interfaz.
-- Claves foráneas activas y `busy_timeout` en SQLite.
-- Base fuera de la raíz pública y excluida de Git.
-
-## Limitaciones conocidas
-
-- Tailwind CSS y las fuentes se cargan desde CDN; sin internet la página conserva el contenido pero no el estilo.
-- La verificación de evidencias es manual y textual; no hay carga ni análisis automático de fotografías.
-- Las pruebas HTTP no usan un motor de navegador: verifican HTML, estados y persistencia, no la pintura visual.
-- No se implementan recompensas monetarias.
-
-## Lista de entrega
-
-- [x] HU-04 con CRUD validado y protegido.
-- [x] HU-05 con ranking y estadísticas reales.
-- [x] Pruebas automatizadas de las ocho historias y runner único.
-- [x] Instalación reproducible y cuentas de demostración.
-- [x] Documentación de modelo, backlog, HU-02, HU-04, HU-05 y entrega final.
-- [x] Verificación HTTP de todas las rutas y flujo completo participación → aprobación → ranking.
-- [ ] Commit y Pull Request de esta revisión a `develop`.
-- [ ] Etiqueta `release/1.0.0` y actualización de `master`.
+| Tiempo | Integrante | Recorrido |
+|---|---|---|
+| 0:00–1:30 | Mario | Mostrar catálogo, búsqueda y filtro. Abrir un reto vigente y explicar fechas y puntos. Mostrar la navegación en ancho móvil. |
+| 1:30–3:30 | Karlo | Entrar como participante, registrar una evidencia, mostrar el estado pendiente con cero puntos y recargar el historial. Intentar registrar otra evidencia en el mismo reto para mostrar el error validado. |
+| 3:30–5:45 | Juan Rodolfo | Entrar como moderador en otra sesión, aprobar la evidencia y explicar el registro transaccional. Mostrar que queda fuera de pendientes y que una segunda aprobación se rechaza. |
+| 5:45–7:30 | Francisco Javier | Crear, editar y desactivar un reto de muestra. Intentar borrar uno con historial y mostrar el mensaje de protección. |
+| 7:30–8:30 | Mario | Recargar el historial del participante y abrir el ranking por persona y grupo para comprobar la actualización de puntos. |
+| 8:30–9:30 | Equipo | Mostrar el resultado de las pruebas y los PR. Después de publicar la versión, mostrar `release/1.0.0`, su integración y `v1.0.0` sobre `master`. |

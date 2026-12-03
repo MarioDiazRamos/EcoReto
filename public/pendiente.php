@@ -80,61 +80,63 @@ if ($autenticado) {
     }
 }
 
-cabecera('Mis participaciones', 'participar');
+cabecera('Mis participaciones', 'pendiente');
 ?>
 
-<section class="max-w-3xl mx-auto">
+<section class="mx-auto max-w-3xl">
 
-    <p class="font-bold text-emerald-700">
+    <p class="mb-2 flex items-center gap-2 text-xs font-bold tracking-[.16em] uppercase before:h-px before:w-6 before:bg-amber-700 before:content-['']">
         Tu avance en EcoReto
     </p>
 
-    <h1 class="mt-3 text-4xl font-bold text-emerald-950">
+    <h1>
         <?= $participacionId !== null
             ? 'Detalle de participación'
             : 'Mis participaciones' ?>
     </h1>
 
-    <p class="mt-4 text-stone-600">
+    <p class="mt-3 max-w-prose text-base leading-relaxed text-suave">
         Consulta tus evidencias y el estado de su revisión.
     </p>
 
     <?php if (!$autenticado): ?>
 
         <!-- Usuario sin sesión -->
-        <div class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-6">
+        <div class="aviso aviso--atencion mt-5">
 
-            <p class="font-semibold text-amber-950">
+            <span class="font-bold">
                 Inicia sesión para consultar tus participaciones.
-            </p>
+            </span>
 
-            <p class="mt-2 text-amber-900">
+            <p>
                 Tus evidencias son privadas y solo se muestran
                 en tu cuenta.
             </p>
 
-            <a href="/login.php"
-               class="inline-block mt-4 rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">
-                Iniciar sesión
-            </a>
+            <p class="mt-5">
+                <a href="/login.php" class="boton boton--principal">
+                    Iniciar sesión
+                </a>
+            </p>
 
         </div>
 
     <?php elseif ($participaciones === []): ?>
 
         <!-- Usuario sin participaciones -->
-        <div class="mt-7 rounded-2xl border border-stone-200 bg-white p-7">
+        <div class="grid justify-items-start gap-3 rounded-xl border border-dashed border-slate-400 p-5 text-suave sm:p-7 mt-5">
 
-            <h2 class="text-xl font-bold text-emerald-950">
+            <h2>
                 Todavía no tienes participaciones
             </h2>
 
-            <p class="mt-2 text-stone-600">
-                Elige un reto y registra tu primera evidencia.
+            <p>
+                Elige un reto y registra tu primera evidencia. Mientras esperas
+                la revisión, aparecerá aquí como <strong>pendiente</strong> y no
+                sumará puntos hasta que un moderador la apruebe.
             </p>
 
-            <a href="/participar.php"
-               class="inline-block mt-5 rounded-xl bg-emerald-900 px-5 py-3 font-bold text-white">
+            <a href="/participar.php" class="boton boton--principal">
                 Registrar participación
             </a>
 
@@ -143,12 +145,29 @@ cabecera('Mis participaciones', 'participar');
     <?php else: ?>
 
         <!-- Mostrar las participaciones guardadas -->
-        <p class="mt-6 text-sm text-stone-600">
+        <p class="text-sm text-suave mt-5">
             <?= count($participaciones) ?>
             participación(es) encontrada(s).
         </p>
 
-        <div class="mt-4 space-y-5">
+        <?php if ($participacionId === null): ?>
+            <dl class="mt-3 grid gap-3 rounded-lg border border-borde p-3 sm:grid-cols-3 [&_dd]:mt-1 [&_dd]:text-sm [&_dd]:text-suave">
+                <div>
+                    <dt><span class="estado estado--pendiente">Pendiente</span></dt>
+                    <dd>Espera la revisión de un moderador; todavía no suma puntos.</dd>
+                </div>
+                <div>
+                    <dt><span class="estado estado--aprobada">Aprobada</span></dt>
+                    <dd>La evidencia fue aceptada y los puntos ya están en tu cuenta.</dd>
+                </div>
+                <div>
+                    <dt><span class="estado estado--rechazada">Rechazada</span></dt>
+                    <dd>La revisión no la aceptó; el motivo aparece cuando se escribió.</dd>
+                </div>
+            </dl>
+        <?php endif ?>
+
+        <div class="mt-5 grid gap-4">
 
             <?php foreach ($participaciones as $participacion): ?>
 
@@ -163,52 +182,53 @@ cabecera('Mis participaciones', 'participar');
                     default => 'Desconocido',
                 };
 
-                // Color según el estado
+                // Tratamiento del estado; el texto siempre lo acompaña
                 $claseEstado = match ($estado) {
-                    'pendiente' => 'bg-amber-100 text-amber-900',
-                    'aprobada' => 'bg-emerald-100 text-emerald-900',
-                    'rechazada' => 'bg-red-100 text-red-900',
-                    default => 'bg-stone-100 text-stone-700',
+                    'pendiente' => 'pendiente',
+                    'aprobada' => 'aprobada',
+                    'rechazada' => 'rechazada',
+                    default => 'cerrado',
                 };
                 ?>
 
-                <article class="rounded-2xl border border-stone-200 bg-white p-6">
+                <article class="grid gap-3 rounded-xl border border-borde bg-white p-4 sm:p-6">
 
-                    <div class="flex flex-wrap justify-between items-start gap-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
 
-                        <h2 class="text-xl font-bold text-emerald-950">
+                        <h2 class="min-w-0 wrap-anywhere">
                             <?= escapar($participacion['reto_titulo']) ?>
                         </h2>
 
-                        <span class="rounded-full px-3 py-1 text-sm font-bold <?= $claseEstado ?>">
+                        <p class="estado estado--<?= $claseEstado ?>">
                             <?= $etiqueta ?>
-                        </span>
+                        </p>
 
                     </div>
 
-                    <p class="mt-3 text-sm text-stone-500">
-                        Participación #<?= $participacion['id'] ?>
-                        · Registrada:
-                        <?= escapar($participacion['creada_en']) ?> UTC
+                    <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-suave">
+                        <span>Participación #<?= $participacion['id'] ?></span>
+                        <span>Registrada: <?= escapar($participacion['creada_en']) ?> UTC</span>
                     </p>
 
-                    <h3 class="mt-5 font-semibold">
-                        Evidencia enviada
-                    </h3>
+                    <div class="rounded-lg bg-niebla p-3">
+                        <span class="text-xs font-bold tracking-wide text-suave uppercase">Evidencia enviada</span>
+                        <p class="mt-1 whitespace-pre-wrap wrap-anywhere"><?= escapar($participacion['evidencia_textual']) ?></p>
+                    </div>
 
-                    <p class="mt-2 whitespace-pre-wrap break-words text-stone-700"><?= escapar($participacion['evidencia_textual']) ?></p>
-
-                    <p class="mt-4 font-semibold">Puntos otorgados: <?= (int) $participacion['puntos_otorgados'] ?></p>
-                    <?php if (($participacion['motivo'] ?? '') !== ''): ?>
-                        <p>Motivo de la revisión: <?= escapar($participacion['motivo']) ?></p>
-                    <?php endif; ?>
+                    <div class="grid gap-1 text-sm">
+                        <p>Puntos otorgados: <?= (int) $participacion['puntos_otorgados'] ?></p>
+                        <?php if (($participacion['motivo'] ?? '') !== ''): ?>
+                            <p class="wrap-anywhere text-suave">Motivo de la revisión: <?= escapar($participacion['motivo']) ?></p>
+                        <?php endif; ?>
+                    </div>
 
                     <?php if ($participacionId === null): ?>
 
-                        <a href="/pendiente.php?id=<?= $participacion['id'] ?>"
-                           class="inline-block mt-5 font-bold text-emerald-800 underline">
-                            Ver detalle
-                        </a>
+                        <p class="border-t border-borde pt-2">
+                            <a href="/pendiente.php?id=<?= $participacion['id'] ?>" class="boton boton--texto">
+                                Ver detalle
+                            </a>
+                        </p>
 
                     <?php endif; ?>
 
@@ -221,19 +241,17 @@ cabecera('Mis participaciones', 'participar');
     <?php endif; ?>
 
     <!-- Enlaces de navegación -->
-    <div class="mt-8 flex flex-wrap gap-5">
+    <div class="flex flex-wrap items-center gap-3 mt-5">
 
         <?php if ($participacionId !== null): ?>
 
-            <a href="/pendiente.php"
-               class="font-bold text-emerald-800 underline">
+            <a href="/pendiente.php" class="boton boton--secundario">
                 Volver a mis participaciones
             </a>
 
         <?php endif; ?>
 
-        <a href="/index.php"
-           class="font-bold text-emerald-800 underline">
+        <a href="/index.php" class="boton boton--secundario">
             Explorar otros retos
         </a>
 
