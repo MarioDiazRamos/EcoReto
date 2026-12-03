@@ -4,7 +4,7 @@
 - **Equipo** · Francisco Javier Zavala Martinez, Juan Rodolfo Mozqueda Lozano, Karlo Silvestre De la cruz Flores y Mario Diaz Ramos
 - **Revisión** · 3 de diciembre de 2026. Verificación local el 2 de diciembre
 - **Repositorio** · [EcoReto en GitHub](https://github.com/MarioDiazRamos/EcoReto)
-- **Rama de integración** · `develop`. Preparación en `feature/final`
+- **Rama de integración** · `develop` y `master` (`v1.0.0`)
 - **Demostración local** · `http://127.0.0.1:8000/index.php`
 
 ## 1. Objetivo de esta entrega
@@ -15,18 +15,18 @@ Demostrar el MVP completo con SQLite real. Una persona puede explorar retos, reg
 
 | Historia/Issue | Qué hace | Responsable | Rama feature | PR | Estado |
 |---|---|---|---|---|---|
-| [HU-01 · #1](https://github.com/MarioDiazRamos/EcoReto/issues/1) | Catálogo, búsqueda, filtros y detalle. La preparación final agrega estados, destacado, orden y navegación responsiva con Tailwind y Google Fonts. | Mario Diaz Ramos. Rediseño por Karlo Silvestre De la cruz Flores | `feature/catalogo-navegacion`, `feature/final` | [#8](https://github.com/MarioDiazRamos/EcoReto/pull/8) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para el rediseño | Base integrada. Rediseño pendiente de revisión |
+| [HU-01 · #1](https://github.com/MarioDiazRamos/EcoReto/issues/1) | Catálogo, búsqueda, filtros y detalle. La preparación final agrega estados, destacado, orden y navegación responsiva con Tailwind y Google Fonts. | Mario Diaz Ramos. Rediseño por Karlo Silvestre De la cruz Flores | `feature/catalogo-navegacion`, `feature/final` | [#8](https://github.com/MarioDiazRamos/EcoReto/pull/8) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para el rediseño | Integrada en `develop` mediante [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) |
 | [HU-02 · #2](https://github.com/MarioDiazRamos/EcoReto/issues/2) | Registro e historial de evidencias en SQLite, con privacidad, vigencia y control de duplicados. | Karlo Silvestre De la cruz Flores | `feature/HU-02-participaciones`, `feature/HU-02-validacion-fechas` | [#14](https://github.com/MarioDiazRamos/EcoReto/pull/14), [#16](https://github.com/MarioDiazRamos/EcoReto/pull/16) | Integrada |
-| [HU-03 · #3](https://github.com/MarioDiazRamos/EcoReto/issues/3) | Sesiones y moderación. La preparación final incorpora registro y configuración segura del administrador inicial. | Juan Rodolfo Mozqueda Lozano. Cambios de cuentas por Karlo Silvestre De la cruz Flores | `feature/hu-03-autenticacion-moderacion`, `feature/hu-03-moderacion-participaciones`, `feature/final` | [#11](https://github.com/MarioDiazRamos/EcoReto/pull/11), [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para los cambios de cuentas | Base integrada. Cambios de cuentas pendientes de revisión |
+| [HU-03 · #3](https://github.com/MarioDiazRamos/EcoReto/issues/3) | Sesiones y moderación. La preparación final incorpora registro y configuración segura del administrador inicial. | Juan Rodolfo Mozqueda Lozano. Cambios de cuentas por Karlo Silvestre De la cruz Flores | `feature/hu-03-autenticacion-moderacion`, `feature/hu-03-moderacion-participaciones`, `feature/final` | [#11](https://github.com/MarioDiazRamos/EcoReto/pull/11), [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) para la base. [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) para los cambios de cuentas | Integrada en `develop` mediante [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) |
 | [HU-04 · #4](https://github.com/MarioDiazRamos/EcoReto/issues/4) | Alta, edición, activación, desactivación y borrado protegido de retos. | Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
 | [HU-05 · #5](https://github.com/MarioDiazRamos/EcoReto/issues/5) | Ranking y estadísticas reales por persona y grupo. | Mario Diaz Ramos, con integración por Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
 | [HU-06 · #6](https://github.com/MarioDiazRamos/EcoReto/issues/6) | Asigna puntos por aprobación mediante una transacción y protege contra duplicados. | Juan Rodolfo Mozqueda Lozano | `feature/hu-03-moderacion-participaciones` | [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) | Integrada |
-| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Instalación reproducible, esquema, suite y evidencia final. | Francisco Javier Zavala Martinez y equipo. Preparación de entrega por Karlo Silvestre De la cruz Flores | `feature/final` | [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) | Verificada localmente. Pendiente de revisión |
+| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Instalación reproducible, esquema, suite y evidencia final. | Francisco Javier Zavala Martinez y equipo. Preparación de entrega por Karlo Silvestre De la cruz Flores | `feature/final` | [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) | Integrada en `develop` mediante [#22](https://github.com/MarioDiazRamos/EcoReto/pull/22) |
 
 ## 3. Instrucciones para ejecutar
 
 1. Verifica PHP 8.1 o superior con `pdo_sqlite` y `sqlite3`. Python 3 se usa para las pruebas. Node.js 20 o superior se usa solo para regenerar Tailwind.
-2. Para revisar la preparación, abre el repositorio local en `feature/final` o ejecuta `git clone --branch feature/final https://github.com/MarioDiazRamos/EcoReto.git`. Tras publicar el release, selecciona `v1.0.0` con `git switch --detach v1.0.0`.
+2. Para revisar la preparación, clona el repositorio con `git clone https://github.com/MarioDiazRamos/EcoReto.git` y selecciona la etiqueta `v1.0.0` con `git switch --detach v1.0.0`.
 3. Si quieres preparar el ranking por grupo, ejecuta `php scripts/crear_usuarios_demo.php`. El comando inicializa SQLite e imprime las claves de `rodo_demo` y `mod_demo` al crearlas. Guárdalas fuera del repositorio.
 4. Inicia `php -S 127.0.0.1:8000 -t public` y abre `http://127.0.0.1:8000/index.php`. La aplicación aplica las migraciones y las semillas automáticamente. No hay variables obligatorias. `ECORETO_DB` y `ECORETO_SESIONES` permiten aislar la demostración.
 5. Para probar el alta desde la interfaz, abre `/registro.php`. Para configurar el administrador inicial, ejecuta `php scripts/crear_admin.php` y usa la clave temporal generada para ingresar como `admin`. Cambia la contraseña en `/login.php` para habilitar los paneles protegidos.
@@ -71,7 +71,7 @@ Ejecuta `python tests/ejecutar_todas.py` desde la raíz. El 2 de diciembre, la e
 
 - Base de integración de esta rama: [`54deae3`](https://github.com/MarioDiazRamos/EcoReto/commit/54deae3). Historial por funcionalidad en los PR de la tabla y en los [issues de EcoReto](https://github.com/MarioDiazRamos/EcoReto/issues).
 - La preparación separa el [commit del rediseño](https://github.com/MarioDiazRamos/EcoReto/commit/24b391c) del [commit de cuentas](https://github.com/MarioDiazRamos/EcoReto/commit/8534cf0). El [PR #21](https://github.com/MarioDiazRamos/EcoReto/pull/21) es la referencia del trabajo original.
-- El [PR #22](https://github.com/MarioDiazRamos/EcoReto/pull/22) lleva `feature/final` a `develop` y está abierto para revisión del equipo.
+- El [PR #22](https://github.com/MarioDiazRamos/EcoReto/pull/22) integró `feature/final` en `develop`.
 - Tras integrar las funcionalidades, crear `release/1.0.0` desde `develop`, abrir PR a `master`, etiquetar el commit fusionado como `v1.0.0` y reintegrar los ajustes del release a `develop` mediante PR. Registrar aquí los enlaces al publicarlos.
 
 ## 7. Problemas conocidos, pendientes y riesgos
@@ -79,7 +79,7 @@ Ejecuta `python tests/ejecutar_todas.py` desde la raíz. El 2 de diciembre, la e
 - El catálogo y los formularios funcionan sin internet con Tailwind local. Si Google Fonts no responde, el navegador usa las fuentes de respaldo.
 - Las evidencias se revisan manualmente y son de texto. Para ensayar con un reto vencido, crea un reto de demostración con vigencia actual desde el panel.
 - La salida HTTP cubre HTML, sesión y persistencia. Las capturas y las comprobaciones en Chrome acompañan esa evidencia visual.
-- La demo usa el servidor PHP local y una base aislada. La publicación del release en GitHub sigue pendiente.
+- La demo usa el servidor PHP local y una base aislada. La versión final se publica mediante `release/1.0.0` y la etiqueta `v1.0.0` en `master`.
 
 ## 8. Participación por integrante
 
