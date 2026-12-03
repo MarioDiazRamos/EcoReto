@@ -4,7 +4,7 @@
 - **Equipo** · Francisco Javier Zavala Martinez, Juan Rodolfo Mozqueda Lozano, Karlo Silvestre De la cruz Flores y Mario Diaz Ramos
 - **Revisión** · 3 de diciembre de 2026. Verificación local el 2 de diciembre
 - **Repositorio** · [EcoReto en GitHub](https://github.com/MarioDiazRamos/EcoReto)
-- **Rama de integración** · `develop`. Preparación en `feature/entrega-final-tailwind`
+- **Rama de integración** · `develop`. Preparación en `feature/final`
 - **Demostración local** · `http://127.0.0.1:8000/index.php`
 
 ## 1. Objetivo de esta entrega
@@ -15,18 +15,18 @@ Demostrar el MVP completo con SQLite real. Una persona puede explorar retos, reg
 
 | Historia/Issue | Qué hace | Responsable | Rama feature | PR | Estado |
 |---|---|---|---|---|---|
-| [HU-01 · #1](https://github.com/MarioDiazRamos/EcoReto/issues/1) | Catálogo, búsqueda, filtros y detalle. La preparación final agrega estados, destacado, orden y navegación responsiva con Tailwind y Google Fonts. | Mario Diaz Ramos. Preparación visual local por Karlo Silvestre De la cruz Flores | `feature/catalogo-navegacion`, `feature/entrega-final-tailwind` | [#8](https://github.com/MarioDiazRamos/EcoReto/pull/8) para la base. Rediseño en `24b391c` local | Base integrada. Rediseño probado localmente |
+| [HU-01 · #1](https://github.com/MarioDiazRamos/EcoReto/issues/1) | Catálogo, búsqueda, filtros y detalle. La preparación final agrega estados, destacado, orden y navegación responsiva con Tailwind y Google Fonts. | Mario Diaz Ramos. Preparación visual local por Karlo Silvestre De la cruz Flores | `feature/catalogo-navegacion`, `feature/final` | [#8](https://github.com/MarioDiazRamos/EcoReto/pull/8) para la base. Rediseño en `24b391c` local | Base integrada. Rediseño probado localmente |
 | [HU-02 · #2](https://github.com/MarioDiazRamos/EcoReto/issues/2) | Registro e historial de evidencias en SQLite, con privacidad, vigencia y control de duplicados. | Karlo Silvestre De la cruz Flores | `feature/HU-02-participaciones`, `feature/HU-02-validacion-fechas` | [#14](https://github.com/MarioDiazRamos/EcoReto/pull/14), [#16](https://github.com/MarioDiazRamos/EcoReto/pull/16) | Integrada |
-| [HU-03 · #3](https://github.com/MarioDiazRamos/EcoReto/issues/3) | Sesiones y moderación. La preparación final incorpora registro y configuración segura del administrador inicial. | Juan Rodolfo Mozqueda Lozano. Preparación de cuentas local por Karlo Silvestre De la cruz Flores | `feature/hu-03-autenticacion-moderacion`, `feature/hu-03-moderacion-participaciones`, `feature/entrega-final-tailwind` | [#11](https://github.com/MarioDiazRamos/EcoReto/pull/11), [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) para la base. Cuentas en `8534cf0` local | Base integrada. Cuentas probadas localmente |
+| [HU-03 · #3](https://github.com/MarioDiazRamos/EcoReto/issues/3) | Sesiones y moderación. La preparación final incorpora registro y configuración segura del administrador inicial. | Juan Rodolfo Mozqueda Lozano. Preparación de cuentas local por Karlo Silvestre De la cruz Flores | `feature/hu-03-autenticacion-moderacion`, `feature/hu-03-moderacion-participaciones`, `feature/final` | [#11](https://github.com/MarioDiazRamos/EcoReto/pull/11), [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) para la base. Cuentas en `8534cf0` local | Base integrada. Cuentas probadas localmente |
 | [HU-04 · #4](https://github.com/MarioDiazRamos/EcoReto/issues/4) | Alta, edición, activación, desactivación y borrado protegido de retos. | Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
 | [HU-05 · #5](https://github.com/MarioDiazRamos/EcoReto/issues/5) | Ranking y estadísticas reales por persona y grupo. | Mario Diaz Ramos, con integración por Francisco Javier Zavala Martinez | `feature/HU-04/05` | [#19](https://github.com/MarioDiazRamos/EcoReto/pull/19) | Integrada |
 | [HU-06 · #6](https://github.com/MarioDiazRamos/EcoReto/issues/6) | Asigna puntos por aprobación mediante una transacción y protege contra duplicados. | Juan Rodolfo Mozqueda Lozano | `feature/hu-03-moderacion-participaciones` | [#15](https://github.com/MarioDiazRamos/EcoReto/pull/15) | Integrada |
-| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Instalación reproducible, esquema, suite y evidencia final. | Francisco Javier Zavala Martinez y equipo. Preparación local por Karlo Silvestre De la cruz Flores | `feature/entrega-final-tailwind` | Pendiente de publicar | Verificada localmente |
+| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Instalación reproducible, esquema, suite y evidencia final. | Francisco Javier Zavala Martinez y equipo. Preparación local por Karlo Silvestre De la cruz Flores | `feature/final` | Pendiente de publicar | Verificada localmente |
 
 ## 3. Instrucciones para ejecutar
 
 1. Verifica PHP 8.1 o superior con `pdo_sqlite` y `sqlite3`. Python 3 se usa para las pruebas. Node.js 20 o superior se usa solo para regenerar Tailwind.
-2. Para revisar la preparación, abre el repositorio local en `feature/entrega-final-tailwind`. Tras publicar el release, puedes clonar con `git clone https://github.com/MarioDiazRamos/EcoReto.git`, abrir la carpeta EcoReto y seleccionar `v1.0.0` con `git switch --detach v1.0.0`.
+2. Para revisar la preparación, abre el repositorio local en `feature/final`. Tras publicar el release, puedes clonar con `git clone https://github.com/MarioDiazRamos/EcoReto.git`, abrir la carpeta EcoReto y seleccionar `v1.0.0` con `git switch --detach v1.0.0`.
 3. Si quieres preparar el ranking por grupo, ejecuta `php scripts/crear_usuarios_demo.php`. El comando inicializa SQLite e imprime las claves de `rodo_demo` y `mod_demo` al crearlas. Guárdalas fuera del repositorio.
 4. Inicia `php -S 127.0.0.1:8000 -t public` y abre `http://127.0.0.1:8000/index.php`. La aplicación aplica las migraciones y las semillas automáticamente. No hay variables obligatorias. `ECORETO_DB` y `ECORETO_SESIONES` permiten aislar la demostración.
 5. Para probar el alta desde la interfaz, abre `/registro.php`. Para configurar el administrador inicial, ejecuta `php scripts/crear_admin.php` y usa la clave temporal generada para ingresar como `admin`. Cambia la contraseña en `/login.php` para habilitar los paneles protegidos.

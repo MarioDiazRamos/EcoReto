@@ -10,7 +10,7 @@ Las historias completas y sus criterios de aceptación están en [GitHub Issues]
 | [HU-04 · #4](https://github.com/MarioDiazRamos/EcoReto/issues/4) | Administración de retos (CRUD) | Francisco Javier Zavala Martinez | Integrada en `develop` mediante [PR #19](https://github.com/MarioDiazRamos/EcoReto/pull/19) |
 | [HU-05 · #5](https://github.com/MarioDiazRamos/EcoReto/issues/5) | Ranking y estadísticas | Mario Diaz Ramos | Integrada en `develop` mediante [PR #19](https://github.com/MarioDiazRamos/EcoReto/pull/19) |
 | [HU-06 · #6](https://github.com/MarioDiazRamos/EcoReto/issues/6) | Puntos por aprobación, sin duplicaciones | Juan Rodolfo Mozqueda Lozano | Asignación transaccional integrada mediante [PR #15](https://github.com/MarioDiazRamos/EcoReto/pull/15) |
-| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Pruebas, instalación y entrega | Francisco Javier Zavala Martinez y equipo | Suite, instalación y matriz verificadas en `feature/entrega-final-tailwind`. Pendientes los PR, `release/1.0.0` y la etiqueta `v1.0.0` |
+| [HU-07 · #7](https://github.com/MarioDiazRamos/EcoReto/issues/7) | Pruebas, instalación y entrega | Francisco Javier Zavala Martinez y equipo | Suite, instalación y matriz verificadas en `feature/final`. Pendientes los PR, `release/1.0.0` y la etiqueta `v1.0.0` |
 
 ## Alcance de la entrega final
 
