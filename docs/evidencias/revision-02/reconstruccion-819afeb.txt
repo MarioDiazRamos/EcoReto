@@ -1,0 +1,9 @@
+EcoReto · Reconstrucción local de la revisión 2
+Commit 819afeb publicado antes del 26/11/2026.
+Ejecución posterior el 02/12/2026 con PHP 8.4, SQLite temporal y datos sintéticos.
+
+R2-01 OK - HTTP 200 y reto de agua en el catálogo.
+R2-02 OK - El envío persiste como pendiente, el historial responde 200 y SQLite registra cero puntos.
+R2-03 OK - El duplicado se rechaza con HTTP 422 y queda una sola participación.
+R2-04 OK - El panel de moderación devuelve HTTP 403 al participante.
+R2-05 OK - La aprobación se conserva en SQLite y el historial recargado muestra 45 puntos.

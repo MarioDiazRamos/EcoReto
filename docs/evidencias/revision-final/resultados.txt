@@ -1,0 +1,231 @@
+== Pruebas PHP ==
+-- tests/smoke.php
+OK: Catálogo semilla con seis retos
+OK: Buscar en descripción
+OK: Mayúsculas y acentos equivalentes
+OK: Filtrar categoría
+OK: Combinar criterios sin resultados
+OK: Búsqueda vacía de coincidencias
+OK: Detalle conserva puntos del reto
+OK: Identificador válido inexistente
+OK: Rechazar parámetro de tipo array
+OK: Aceptar 160 caracteres UTF-8 y rechazar 161
+OK: Rechazar categoría desconocida
+OK: Rechazar identificador negativo
+OK: Rechazar UTF-8 inválido
+OK: Escapar HTML de entrada
+TOTAL: 14 pruebas correctas
+-- tests/retos_estado.php
+OK: Un día antes del inicio es próximo
+OK: El primer día cuenta como abierto
+OK: El último día cuenta como abierto
+OK: El día siguiente al cierre está cerrado
+OK: El mismo día son cero días
+OK: Cuenta dos días por delante
+OK: Devuelve negativo hacia el pasado
+OK: El último día avisa «Cierra hoy»
+OK: El día anterior avisa «Cierra mañana»
+OK: A tres días la mención lo indica
+OK: Sin urgencia la mención muestra el cierre
+OK: El reto cerrado se nombra con su fecha
+OK: El reto futuro indica cuándo abre
+OK: El orden por cierre deja primero lo abierto y lo más urgente
+OK: El orden por puntos va de mayor a menor
+OK: El orden por recientes usa el identificador más alto
+OK: El destacado es el reto abierto que cierra antes
+OK: Sin retos abiertos no hay destacado
+OK: Sin parámetro se ordena por cierre
+OK: Acepta un orden conocido
+OK: Un orden desconocido vuelve al de cierre
+OK: Un orden malformado no rompe la página
+TOTAL: 22 comprobaciones de estado correctas.
+-- tests/participaciones_db.php
+OK: El esquema completo está disponible
+OK: schema.sql coincide con las migraciones aplicadas por EcoReto
+OK: Tabla participaciones creada
+OK: Claves foráneas activadas
+OK: Estado pendiente por defecto
+OK: Participación duplicada rechazada
+OK: Reto inexistente rechazado
+OK: Evidencia demasiado corta rechazada
+Pruebas HU-02 completadas.
+-- tests/participaciones_funciones.php
+OK: Se registra una participación
+OK: Estado inicial pendiente
+OK: Se eliminan espacios externos
+OK: Consulta incluye el título del reto
+OK: Un usuario no consulta evidencia de otro
+OK: Se listan participaciones propias
+OK: Otro usuario no ve evidencias ajenas
+OK: Se rechaza un duplicado
+OK: Se rechaza un reto inexistente
+OK: Se rechaza un reto inactivo
+OK: Se rechaza un usuario inexistente
+OK: Se rechaza una evidencia corta
+OK: Se rechaza una evidencia larga
+OK: Se rechaza UTF-8 inválido
+OK: Se rechaza un identificador inválido
+OK: Una persona puede participar en distintos retos
+Pruebas de funciones HU-02 completadas.
+-- tests/participaciones_fechas.php
+OK: Rechazar reto que empieza mañana
+OK: Rechazar reto vencido
+OK: Los rechazos no guardan participaciones
+OK: Aceptar el día inicial
+OK: Aceptar el día final
+OK: Aceptar durante el plazo
+OK: Conservar el rechazo de retos inactivos
+OK: Conservar la prevención de duplicados
+OK: Respetar la fecha de Ciudad de México
+OK: Solo se guardaron las cuatro participaciones válidas
+
+Pruebas de fechas HU-02 completadas.
+-- tests/participaciones_integracion.php
+OK: Usuarios autenticados correctamente
+OK: Se rechazan credenciales incorrectas
+OK: Participación registrada correctamente
+OK: La participación inicia como pendiente
+OK: El historial muestra la participación
+OK: Un usuario no ve participaciones ajenas
+OK: No se permite consultar un detalle ajeno
+OK: Se rechazan participaciones duplicadas
+OK: Se escapa el HTML de las evidencias
+OK: Los datos persisten después de reabrir SQLite
+
+Todas las pruebas de integración HU-02 pasaron.
+-- tests/cuentas.php
+OK: SQLite no trae una contraseña administrativa conocida
+OK: El registro público no puede ocupar el usuario admin
+OK: La cuenta inicial admin exige cambiar su contraseña
+OK: Repetir el alta de admin conserva su contraseña
+OK: La cuenta inicial se crea una sola vez
+OK: El registro crea una cuenta participante autenticable
+OK: El registro rechaza nombres de usuario duplicados
+OK: El registro exige contraseñas de al menos 12 caracteres
+OK: El registro verifica la confirmación de contraseña
+OK: El cambio exige la contraseña actual
+OK: El cambio reemplaza la contraseña temporal y elimina la obligación inicial
+OK: El auto-registro no puede crear administradores
+Todas las pruebas de cuentas pasaron.
+-- tests/retos_admin.php
+OK: Crear un reto devuelve un identificador válido
+OK: El listado administrativo incluye el reto recién creado
+OK: Se rechaza un cierre anterior al inicio
+OK: Se rechaza una fecha de calendario imposible
+OK: Se rechazan los puntos en cero
+OK: Se rechazan los puntos fuera del máximo
+OK: Se rechaza un título vacío
+OK: Se rechaza una descripción demasiado larga
+OK: Se rechaza la evidencia esperada vacía
+OK: Los intentos inválidos no crean retos
+OK: La edición actualiza los campos del reto
+OK: Se rechaza la edición de un reto inexistente
+OK: El reto se puede desactivar
+OK: El reto se puede reactivar
+OK: Se elimina un reto sin participaciones
+OK: El listado cuenta participaciones y pendientes
+OK: Se rechaza eliminar un reto con participaciones
+OK: El reto con historial permanece después del intento de borrado
+OK: La validación normaliza los puntos a entero
+OK: La siembra inicial crea los seis retos de demostración
+OK: Los retos eliminados no reaparecen al reiniciar la aplicación
+
+Pruebas de administración de retos completadas.
+-- tests/ranking.php
+OK: El ranking por persona incluye a todas las personas
+OK: Los puntos sólo cuentan participaciones aprobadas
+OK: El ranking se ordena de mayor a menor puntaje
+OK: Los empates comparten posición y la siguiente se salta
+OK: El ranking distingue participaciones totales y aprobadas
+OK: Una participación pendiente aporta cero puntos
+OK: Una participación rechazada no altera los puntos
+OK: Las personas sin grupo se muestran como Sin grupo
+OK: El grupo suma los puntos de sus integrantes
+OK: Los grupos sin puntos aparecen con cero
+OK: El ranking por grupo se ordena por puntos
+OK: Las estadísticas cuentan personas y retos activos
+OK: Las estadísticas desglosan los estados de participación
+OK: Los puntos otorgados coinciden con los asientos persistentes
+
+Pruebas de ranking y estadísticas completadas.
+
+== Pruebas HTTP ==
+-- tests/cuentas_http.py
+OK: El script de instalación genera una contraseña temporal única
+OK: El acceso ofrece registro desde la aplicación
+OK: El primer acceso admin exige cambiar la contraseña
+OK: La administración queda bloqueada hasta actualizar la contraseña: /admin_retos.php
+OK: La administración queda bloqueada hasta actualizar la contraseña: /moderacion.php
+OK: El administrador puede cambiar la clave y continuar
+OK: El administrador también puede cambiar su contraseña después
+OK: El formulario público de registro está disponible
+OK: El formulario registra una persona sin comandos de terminal
+OK: La cuenta registrada inicia sesión como participante
+OK: El auto-registro no concede permisos administrativos
+-- tests/moderacion_http.py
+OK: roles, CSRF, aprobación, rechazo, autoría, duplicados, reversión e historial.
+-- tests/admin_retos_http.py
+OK: autorización, CSRF, alta, edición, activación, borrado protegido y catálogo.
+-- tests/http_smoke.py
+OK: Catálogo HTTP con seis tarjetas
+OK: Catálogo con estado por reto y orden explícito
+OK: GET cambia resultados por búsqueda PHP
+OK: La búsqueda activa muestra un filtro removible
+OK: Búsqueda normaliza acentos y acepta consulta UTF-8 larga
+OK: Filtro HTTP por categoría
+OK: Criterios combinados muestran estado vacío
+OK: HTML inyectado queda escapado
+OK: Entrada inválida devuelve 400: /index.php?q%5B%5D=agua
+OK: Entrada inválida devuelve 400: /index.php?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+OK: Entrada inválida devuelve 400: /index.php?category=Otra
+OK: Entrada inválida devuelve 400: /reto.php?id=-1
+OK: Entrada inválida devuelve 400: /reto.php?id%5B%5D=1
+OK: Entrada inválida devuelve 400: /reto.php
+OK: Entrada inválida devuelve 400: /index.php?q=%FF
+OK: El orden por puntos conserva el catálogo completo
+OK: Un orden desconocido vuelve al orden por cierre
+OK: Reto inexistente devuelve 404 con recuperación
+OK: Detalle con ruta, estado y acción coherente con el plazo
+OK: Formulario contextual preparado para guardar evidencias
+OK: Historial solicita autenticación y elimina datos ficticios
+OK: Historial rechaza identificadores inválidos
+OK: Ranking real por persona y grupo con estadísticas
+OK: Administración de retos exige sesión de moderador
+OK: Navegación interna sin enlaces rotos: /pendiente.php
+OK: Navegación interna sin enlaces rotos: /participar.php
+OK: Navegación interna sin enlaces rotos: /ranking.php
+OK: Navegación interna sin enlaces rotos: /login.php
+OK: Navegación interna sin enlaces rotos: /registro.php
+OK: Navegación interna sin enlaces rotos: /index.php
+OK: Navegación interna sin enlaces rotos: /reto.php?id=2
+OK: Navegación interna sin enlaces rotos: /index.php?category=Agua
+OK: Navegación interna sin enlaces rotos: /index.php?category=Agua&orden=recientes
+OK: Navegación interna sin enlaces rotos: /index.php?category=Agua&orden=puntos
+OK: Navegación interna sin enlaces rotos: /index.php?orden=puntos
+OK: Navegación interna sin enlaces rotos: /reto.php?id=1
+OK: Navegación interna sin enlaces rotos: /index.php?category=Residuos
+OK: Navegación interna sin enlaces rotos: /index.php?category=Residuos&orden=puntos
+OK: Navegación interna sin enlaces rotos: /index.php?category=Residuos&orden=recientes
+OK: Navegación interna sin enlaces rotos: /index.php?orden=recientes
+OK: Navegación interna sin enlaces rotos: /reto.php?id=3
+OK: Navegación interna sin enlaces rotos: /index.php?category=Movilidad
+OK: Navegación interna sin enlaces rotos: /index.php?category=Movilidad&orden=puntos
+OK: Navegación interna sin enlaces rotos: /index.php?category=Movilidad&orden=recientes
+OK: Navegación interna sin enlaces rotos: /reto.php?id=6
+OK: Navegación interna sin enlaces rotos: /index.php?category=Comunidad
+OK: Navegación interna sin enlaces rotos: /index.php?category=Comunidad&orden=puntos
+OK: Navegación interna sin enlaces rotos: /index.php?category=Comunidad&orden=recientes
+OK: Navegación interna sin enlaces rotos: /participar.php?id=6
+OK: Navegación interna sin enlaces rotos: /reto.php?id=5
+OK: Navegación interna sin enlaces rotos: /index.php?category=Energ%C3%ADa
+OK: Navegación interna sin enlaces rotos: /index.php?category=Energ%C3%ADa&orden=puntos
+OK: Navegación interna sin enlaces rotos: /index.php?category=Energ%C3%ADa&orden=recientes
+OK: Navegación interna sin enlaces rotos: /reto.php?id=4
+OK: JavaScript conserva el menú sin redirección ficticia
+OK: El catálogo carga Tailwind compilado y declara las fuentes de Google
+OK: Fuera de raíz pública: /src/retos.php
+OK: Fuera de raíz pública: /storage/.gitkeep
+TOTAL: 58 pruebas HTTP correctas; 30 rutas internas recorridas
+LÍMITE: sin motor de navegador; no verifica renderizado, menú ejecutado ni contraste de color.
+
+Todas las pruebas de EcoReto pasaron.
