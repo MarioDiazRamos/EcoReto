@@ -72,6 +72,8 @@ function ejecutarPruebasHU02(string $ruta): void
     $db->exec($sqlIdentidad);
     $db->exec($sqlParticipaciones);
     $db->exec(file_get_contents($raiz . '/database/003_moderacion.sql'));
+    $db->exec(file_get_contents($raiz . '/database/004_administracion.sql'));
+    $db->exec(file_get_contents($raiz . '/database/005_seguridad_cuentas.sql'));
 
     $hash = password_hash(
         'clave-prueba-hu02',
