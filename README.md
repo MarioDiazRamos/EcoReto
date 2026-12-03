@@ -6,7 +6,8 @@ Proyecto 05 de Aplicaciones de Internet 2026. Las campañas ecológicas suelen r
 
 - Catálogo de retos con búsqueda por texto, filtro por categoría, estado visible (abierto, próximamente o cerrado), orden por cierre, puntos o fecha y un reto destacado.
 - Detalle con ruta de navegación y acción principal coherente con el plazo: registrar cuando está abierto, ver otros retos cuando no lo está.
-- Registro e inicio de sesión con contraseñas protegidas mediante `password_hash()` / `password_verify()`.
+- Registro desde la aplicación con nombre visible, usuario y contraseña; inicio de sesión y cambio de contraseña con `password_hash()` / `password_verify()`.
+- Cuenta local inicial `admin` con cambio obligatorio de contraseña antes de entrar a moderación o administración.
 - Registro persistente de participaciones con evidencia de 10 a 1000 caracteres, prevención de duplicados y validación de fechas en la zona `America/Mexico_City`.
 - Historial privado de participaciones y consulta de puntos y motivos de revisión.
 - Navegación con migas de pan, filtros activos removibles y menú móvil que anuncia su estado y se cierra con `Esc`.
@@ -40,11 +41,19 @@ Abrir `http://127.0.0.1:8000/index.php`. En la primera petición se crea `storag
 
 ### Cuentas de demostración
 
+En una base nueva, la primera visita crea la cuenta `admin` con contraseña temporal `admin`. Inicia sesión en `/login.php` y cámbiala antes de usar el panel. El cambio exige una nueva contraseña de al menos 12 caracteres y también queda disponible después en “Mi cuenta”.
+
+**Esta credencial conocida es exclusivamente para demostraciones locales. No despliegues la aplicación en internet ni en una red compartida mientras exista la cuenta inicial `admin/admin`.** El auto-registro de la pantalla `/registro.php` sólo crea cuentas de participante; no permite asignar roles administrativos.
+
+Las personas pueden crear su propia cuenta desde “Regístrate como participante” en la pantalla de acceso. El alta pide nombre visible, usuario y contraseña; no requiere comandos de terminal.
+
+Para poblar el ranking con cuentas y grupos de ejemplo durante pruebas, se mantiene este comando opcional:
+
 ```sh
 php scripts/crear_usuarios_demo.php
 ```
 
-El comando crea `rodo_demo` (participante) y `mod_demo` (moderador), imprime sus claves y los asigna a dos grupos de ejemplo para el ranking por grupo. Si las cuentas ya existen, conserva sus claves y sólo completa el grupo cuando falta.
+El comando crea `rodo_demo` (participante) y `mod_demo` (moderador), imprime sus claves y los asigna a dos grupos de ejemplo para el ranking por grupo. No es necesario para registrar usuarios ni para usar la cuenta `admin`. Si las cuentas ya existen, conserva sus claves y sólo completa el grupo cuando falta.
 
 Las claves no se pueden recuperar desde la base de datos porque se almacenan como hashes. Si se perdieron, genera claves nuevas para ambas cuentas demo con:
 

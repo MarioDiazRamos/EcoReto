@@ -15,6 +15,7 @@ for prueba in \
     tests/participaciones_funciones.php \
     tests/participaciones_fechas.php \
     tests/participaciones_integracion.php \
+    tests/cuentas.php \
     tests/retos_admin.php \
     tests/ranking.php
 do
@@ -24,6 +25,7 @@ done
 
 echo
 echo "== Pruebas HTTP con servidor propio =="
+python3 tests/cuentas_http.py
 python3 tests/moderacion_http.py
 python3 tests/admin_retos_http.py
 

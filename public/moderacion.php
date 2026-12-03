@@ -28,6 +28,10 @@ if (!is_array($cuenta) || !isset($cuenta['participante_id'])) {
 if (($cuenta['rol'] ?? '') !== 'moderador') {
     accesoDenegado('Solo los moderadores pueden revisar evidencias.');
 }
+if (($cuenta['debe_cambiar_clave'] ?? true) !== false) {
+    header('Location: /login.php?cambiar=1', true, 303);
+    exit;
+}
 
 $db = abrirBaseDatos();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));

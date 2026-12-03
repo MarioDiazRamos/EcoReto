@@ -33,6 +33,10 @@ if (!is_array($cuenta) || !isset($cuenta['participante_id'])) {
 if (($cuenta['rol'] ?? '') !== 'moderador') {
     accesoDenegado('Solo los moderadores pueden administrar los retos.');
 }
+if (($cuenta['debe_cambiar_clave'] ?? true) !== false) {
+    header('Location: /login.php?cambiar=1', true, 303);
+    exit;
+}
 
 function redirigirAdmin(string $destino): never
 {

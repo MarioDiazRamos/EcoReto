@@ -40,6 +40,7 @@ function abrirBaseDatos(): \PDO
         $db->exec($sql);
     }
 
+    sembrarAdministradorInicial($db);
     sembrarRetos($db);
 
     return $db;
@@ -57,7 +58,53 @@ function migraciones(): array
         dirname(__DIR__) . '/database/002_participaciones.sql',
         dirname(__DIR__) . '/database/003_moderacion.sql',
         dirname(__DIR__) . '/database/004_administracion.sql',
+        dirname(__DIR__) . '/database/005_seguridad_cuentas.sql',
     ];
+}
+
+/**
+ * Crea una cuenta administrativa de demostración sólo cuando no existe.
+ * La contraseña conocida es temporal y debe cambiarse antes de administrar.
+ */
+function sembrarAdministradorInicial(\PDO $db): void
+{
+    $existe = $db->query(
+        "SELECT 1 FROM participantes WHERE usuario = 'admin' LIMIT 1"
+    )->fetchColumn();
+    if ($existe !== false) {
+        return;
+    }
+
+    $db->beginTransaction();
+    try {
+        $existe = $db->query(
+            "SELECT 1 FROM participantes WHERE usuario = 'admin' LIMIT 1"
+        )->fetchColumn();
+        if ($existe === false) {
+            $insertar = $db->prepare(
+                "INSERT INTO participantes (usuario, nombre_visible, rol, password_hash)
+                 VALUES ('admin', 'Administrador', 'moderador', ?)
+                 ON CONFLICT(usuario) DO NOTHING"
+            );
+            $insertar->execute([password_hash('admin', PASSWORD_DEFAULT)]);
+
+            if ($insertar->rowCount() === 1) {
+                $id = (int) $db->lastInsertId();
+                $marcar = $db->prepare(
+                    'INSERT INTO credenciales_cuenta (participante_id, debe_cambiar_clave)
+                     VALUES (?, 1)'
+                );
+                $marcar->execute([$id]);
+            }
+        }
+
+        $db->commit();
+    } catch (\Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $e;
+    }
 }
 
 /**
