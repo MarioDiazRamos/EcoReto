@@ -1,18 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Base temporal aislada: el catálogo semilla siempre tiene seis retos
-// aunque la base local ya tenga retos creados o editados.
-$rutaBd = tempnam(sys_get_temp_dir(), 'ecoreto_smoke_');
-if ($rutaBd === false) {
-    throw new RuntimeException('No se pudo crear la base temporal de pruebas.');
-}
-putenv('ECORETO_DB=' . $rutaBd);
-register_shutdown_function(static function () use ($rutaBd): void {
-    if (is_file($rutaBd)) {
-        @unlink($rutaBd);
-    }
-});
+// Las consultas del catálogo comparten una base semilla en memoria.
+putenv('ECORETO_DB=:memory:');
 
 require dirname(__DIR__) . '/src/catalogo.php';
 use function EcoReto\{retos,buscar,filtros,encontrar,escapar};

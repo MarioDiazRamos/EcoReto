@@ -28,8 +28,11 @@ cada implementación.
 | participaciones | id PK, reto_id FK, participante_id FK, evidencia_textual, estado, creada_en | Una participación por usuario y reto; evidencia de 10 a 1000 caracteres; estado inicial pendiente, con estados posibles aprobada y rechazada |
 | validaciones | id PK, participacion_id FK UNIQUE, moderador_id FK, decision, motivo, validada_en | Una decisión final por participación; moderador distinto del autor |
 | puntos | id PK, participacion_id FK UNIQUE, participante_id FK, valor, otorgados_en | Un asiento por participación aprobada |
+| credenciales_cuenta | participante_id PK y FK, debe_cambiar_clave | Marca 0 o 1. La fila se elimina junto con su cuenta y la ausencia de fila equivale a 0 |
 
-Relaciones: grupos 1:N participantes; retos 1:N participaciones; participantes 1:N participaciones; participaciones 0:1 validaciones y 0:1 asientos de puntos.
+Relaciones: grupos 1:N participantes; retos 1:N participaciones; participantes 1:N participaciones y 0:1 credenciales_cuenta; participaciones 0:1 validaciones y 0:1 asientos de puntos.
+
+El [esquema completo](../database/schema.sql) corresponde a las cinco [migraciones](../database/). La [migración 005](../database/005_seguridad_cuentas.sql) agrega el estado de contraseña sin cambiar el hash ni el rol de cuentas existentes. El [comando de configuración](../scripts/crear_admin.php) crea el moderador inicial con esa marca. El cambio de contraseña actualiza el hash y desactiva la marca en la misma transacción.
 
 ## Implementación de HU-02: Participaciones
 

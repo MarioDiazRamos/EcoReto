@@ -35,12 +35,12 @@ class Links(HTMLParser):
 status, home = get('/index.php')
 check(status == 200 and home.count('<article ') == 6, 'Catálogo HTTP con seis tarjetas')
 check(
-    'reto__estado' in home and 'Ordenar el catálogo' in home,
+    'data-estado-reto=' in home and 'Ordenar el catálogo' in home,
     'Catálogo con estado por reto y orden explícito'
 )
 status, water = get('/index.php?' + urlencode({'q':'agua'}))
 check(status == 200 and water.count('<article ') == 1 and 'Cada gota cuenta' in water, 'GET cambia resultados por búsqueda PHP')
-check('chip__quitar' in water and 'Filtros activos' in water, 'La búsqueda activa muestra un filtro removible')
+check('Quitar la búsqueda' in water and 'Filtros activos' in water, 'La búsqueda activa muestra un filtro removible')
 status, energy = get('/index.php?' + urlencode({'q':'ENERGIA'}))
 unicode_status, _ = get('/index.php?' + urlencode({'q':'á'*100}))
 check(status == 200 and energy.count('<article ') == 1 and unicode_status == 200, 'Búsqueda normaliza acentos y acepta consulta UTF-8 larga')

@@ -79,7 +79,7 @@ cabecera('Explora los retos', 'retos');
 
 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borde py-3">
 <h2>Explora los retos</h2>
-<nav class="flex flex-wrap items-center gap-2 text-sm" aria-label="Ordenar el catálogo">
+<nav class="orden flex flex-wrap items-center gap-2 text-sm" aria-label="Ordenar el catálogo">
 <span class="text-suave">Ordenar por</span>
 <?php foreach ($ordenes as $clave => $etiqueta): ?>
 <a href="<?= escapar($enlace(['orden' => $clave])) ?>"<?= $orden === $clave ? ' aria-current="true"' : '' ?>><?= $etiqueta ?></a>
@@ -143,7 +143,7 @@ cabecera('Explora los retos', 'retos');
 <div class="flex flex-wrap items-start justify-between gap-2">
 <div class="flex flex-wrap items-center gap-2">
 <span class="text-xs font-bold tracking-wide text-marca uppercase"><?= escapar($reto['categoria']) ?></span>
-<span class="text-xs font-bold text-suave reto__estado--<?= $estado['urgente'] ? 'urgente' : $estado['clave'] ?>"><?= escapar($estado['urgente'] ? $estado['mencion'] : $estado['etiqueta']) ?></span>
+<span data-estado-reto="<?= escapar($estado['clave']) ?>" class="text-xs font-bold text-suave reto__estado--<?= $estado['urgente'] ? 'urgente' : $estado['clave'] ?>"><?= escapar($estado['urgente'] ? $estado['mencion'] : $estado['etiqueta']) ?></span>
 </div>
 <p class="whitespace-nowrap text-sm font-bold text-marca"><?= $reto['puntos'] ?> <span>pts</span></p>
 </div>
