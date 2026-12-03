@@ -30,7 +30,7 @@ Para regenerar Tailwind después de cambiar las vistas, ejecutar `npm ci` y `npm
 
 ## Ejecución local
 
-1. Abre la carpeta de EcoReto. Para revisar la preparación local, selecciona `feature/final`. Una vez publicado el release, en un equipo nuevo clona el repositorio y selecciona la etiqueta estable.
+1. Abre EcoReto en la rama `feature/final` o clónala con `git clone --branch feature/final https://github.com/MarioDiazRamos/EcoReto.git`. Una vez publicado el release, en un equipo nuevo clona el repositorio y selecciona la etiqueta estable.
 
 ```sh
 git clone https://github.com/MarioDiazRamos/EcoReto.git
