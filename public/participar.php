@@ -125,62 +125,69 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 cabecera('Registrar participación', 'participar');
 ?>
 
-<div class="max-w-2xl mx-auto">
+<div class="mx-auto max-w-2xl">
 
-    <p class="font-bold text-emerald-700">
+    <p class="mb-2 flex items-center gap-2 text-xs font-bold tracking-[.16em] uppercase before:h-px before:w-6 before:bg-amber-700 before:content-['']">
         Tu experiencia cuenta
     </p>
 
-    <h1 class="mt-3 text-4xl font-bold text-emerald-950">
+    <h1>
         Comparte una acción
     </h1>
 
-    <p class="my-5 text-stone-600">
+    <p class="mt-3 max-w-prose text-base leading-relaxed text-suave">
         Registra tu evidencia. Quedará pendiente de revisión
         y no otorgará puntos hasta que un moderador la apruebe.
     </p>
 
     <?php if ($guardada !== null): ?>
-        <p role="status"
-           class="my-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-            Participación #<?= $guardada ?> guardada correctamente.
-            Estado: pendiente. Puntos otorgados: 0.
-        </p>
+        <div role="status"
+             class="aviso aviso--exito mt-5">
+            <p>
+                <span class="font-bold">
+                    Participación #<?= $guardada ?> guardada correctamente.
+                </span>
+                Estado: pendiente. Puntos otorgados: 0.
+            </p>
+            <p class="mt-5">
+                <a class="boton boton--texto" href="/pendiente.php?id=<?= $guardada ?>">Ver esta participación</a>
+            </p>
+        </div>
     <?php endif; ?>
 
     <?php if ($error !== ''): ?>
         <p role="alert"
-           class="my-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+           class="aviso aviso--error mt-5">
             <?= escapar($error) ?>
         </p>
     <?php endif; ?>
 
     <?php if (!$autenticado): ?>
-        <p class="my-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
-            Para registrar una participación debes
-            <a class="underline font-bold" href="/login.php">
-                iniciar sesión
-            </a>.
-        </p>
+        <div class="aviso aviso--atencion mt-5">
+            <span class="font-bold">
+                Para registrar una participación debes
+                <a href="/login.php">iniciar sesión</a>.
+            </span>
+            El formulario se habilita al volver con tu cuenta.
+        </div>
     <?php endif; ?>
 
     <form method="post"
           action="/participar.php"
-          class="rounded-2xl border border-stone-200 bg-white p-6 space-y-5">
+          class="rounded-xl border border-borde bg-white p-4 sm:p-6 grid gap-4 mt-5">
 
         <input type="hidden"
                name="csrf"
                value="<?= escapar($_SESSION['csrf']) ?>">
 
-        <div>
-            <label for="reto" class="block font-medium mb-2">
+        <div class="campo">
+            <label for="reto">
                 Reto
             </label>
 
             <select id="reto"
                     name="reto_id"
-                    required
-                    class="w-full border border-stone-300 rounded-xl p-3 bg-white">
+                    required>
 
                 <option value="">Selecciona un reto</option>
 
@@ -195,8 +202,8 @@ cabecera('Registrar participación', 'participar');
             </select>
         </div>
 
-        <div>
-            <label for="evidencia" class="block font-medium mb-2">
+        <div class="campo">
+            <label for="evidencia">
                 Descripción o evidencia textual
             </label>
 
@@ -207,18 +214,17 @@ cabecera('Registrar participación', 'participar');
                       minlength="10"
                       maxlength="1000"
                       placeholder="Describe la acción que realizaste…"
-                      class="w-full border border-stone-300 rounded-xl p-3"
                       aria-describedby="ayuda"><?= escapar($evidencia) ?></textarea>
 
-            <p id="ayuda" class="text-sm mt-2 text-stone-500">
+            <p id="ayuda" class="text-sm text-suave">
                 De 10 a 1000 caracteres. El servidor revisará
                 los datos antes de guardarlos.
             </p>
         </div>
 
         <button type="submit"
-                <?= $autenticado ? '' : 'disabled' ?>
-                class="rounded-xl bg-emerald-900 text-white px-5 py-3 font-bold disabled:opacity-50">
+                class="boton boton--principal"
+                <?= $autenticado ? '' : 'disabled' ?>>
             Registrar participación
         </button>
 
@@ -227,14 +233,11 @@ cabecera('Registrar participación', 'participar');
 
     <?php if ($autenticado): ?>
 
-        <div class="mt-6 text-center">
-
-            <a href="/pendiente.php"
-               class="inline-block font-bold text-emerald-800 underline underline-offset-4">
+        <p class="mt-5">
+            <a href="/pendiente.php" class="boton boton--texto">
                 Ver mis participaciones
             </a>
-
-        </div>
+        </p>
 
     <?php endif; ?>
 

@@ -18,13 +18,15 @@ Quedan fuera del alcance las recompensas monetarias y la verificación automáti
 
 ## Tecnologías
 
-HTML5, Tailwind CSS (CDN), Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
+HTML5, Tailwind CSS 4 compilado, DM Sans y Fraunces de Google Fonts, JavaScript nativo y PHP 8.x con SQLite mediante PDO. No requiere Composer ni dependencias de PHP.
 
 ## Requisitos
 
 - PHP 8.1 o superior con las extensiones `pdo_sqlite` y `sqlite3`.
 - Python 3 únicamente para ejecutar las pruebas HTTP.
-- Navegador con conexión a internet para cargar Tailwind CSS y las fuentes desde CDN.
+- Navegador moderno. Tailwind se sirve desde `public/assets/tailwind.css`. Para cargar las fuentes de Google se necesita internet, con fuentes de respaldo cuando no hay conexión.
+
+Para regenerar Tailwind después de cambiar las vistas, ejecutar `npm ci` y `npm run build:css` con Node.js 20 o superior. El CSS compilado viene incluido en el repositorio.
 
 ## Ejecución local
 

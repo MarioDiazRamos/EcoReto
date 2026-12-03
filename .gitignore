@@ -21,3 +21,6 @@ __pycache__/
 
 # Sesiones locales
 storage/sessions/
+
+# Herramientas de compilación de Tailwind
+node_modules/
